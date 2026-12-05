@@ -366,6 +366,8 @@ export default function Users() {
     // parallel and map email -> path so the table can show
     // each user's photo instead of the initials circle.
     const [pictures, setPictures] = useState({});
+    const [photoPreview, setPhotoPreview] = useState(null);
+    const [photoUnavailable, setPhotoUnavailable] = useState(false);
 
     useEffect(() => {
         if (!users.length) {
@@ -887,8 +889,39 @@ export default function Users() {
         return items;
     };
 
+    const canOpenStudentRow = (user) => isSuperAdmin && user.role?.toLowerCase() === "student";
+
+    const openStudentRow = (event, user) => {
+        if (!canOpenStudentRow(user) || !event.currentTarget.contains(event.target)) return;
+        if (event.target.closest("button, a, [data-user-actions]")) return;
+        openView(user);
+    };
+
+    const renderAvatar = (user, size) => {
+        const picture = pictures[user.email?.toLowerCase()];
+        const avatar = <Initials name={user.fullName} picture={picture} size={size} />;
+        if (!canOpenStudentRow(user)) return avatar;
+
+        return (
+            <button
+                type="button"
+                aria-label={`View profile photo for ${user.fullName}`}
+                className={`shrink-0 rounded-full ${focusRing}`}
+                onClick={() => {
+                    setPhotoPreview({
+                        name: user.fullName,
+                        url: picture && (picture.startsWith("http") ? picture : `${API_URL}${picture}`),
+                    });
+                    setPhotoUnavailable(false);
+                }}
+            >
+                {avatar}
+            </button>
+        );
+    };
+
     const renderActions = (u) => (
-        <div className="flex items-center justify-end gap-1">
+        <div data-user-actions className="flex items-center justify-end gap-1">
             {busyId === u.id ? (
                 <RefreshCw size={15} className="mr-2 animate-spin text-gray-400" />
             ) : (
@@ -1197,13 +1230,14 @@ export default function Users() {
                                     {pageItems.map((u, i) => (
                                         <tr
                                             key={u.id}
+                                            onClick={(event) => openStudentRow(event, u)}
                                             className={`transition hover:bg-gray-50/70 ${
                                                 i !== pageItems.length - 1 ? "border-b border-[#F0EDE4]" : ""
-                                            } ${u.status === "Deleted" ? "opacity-60" : ""}`}
+                                            } ${u.status === "Deleted" ? "opacity-60" : ""} ${canOpenStudentRow(u) ? "cursor-pointer" : ""}`}
                                         >
                                             <td className="px-5 py-3.5">
                                                 <div className="flex items-center gap-3">
-                                                    <Initials name={u.fullName} picture={pictures[u.email?.toLowerCase()]} />
+                                                    {renderAvatar(u)}
 
                                                     <div className="min-w-0">
                                                         <p className="truncate font-medium text-gray-800">
@@ -1251,10 +1285,11 @@ export default function Users() {
                             {pageItems.map((u) => (
                                 <li
                                     key={u.id}
-                                    className={`px-4 py-4 ${u.status === "Deleted" ? "opacity-60" : ""}`}
+                                    onClick={(event) => openStudentRow(event, u)}
+                                    className={`px-4 py-4 ${u.status === "Deleted" ? "opacity-60" : ""} ${canOpenStudentRow(u) ? "cursor-pointer" : ""}`}
                                 >
                                     <div className="flex items-start gap-3">
-                                        <Initials name={u.fullName} picture={pictures[u.email?.toLowerCase()]} />
+                                        {renderAvatar(u)}
 
                                         <div className="min-w-0 flex-1">
                                             <p className="truncate font-medium text-gray-800">{u.fullName}</p>
@@ -1369,14 +1404,10 @@ export default function Users() {
 
             {/* View user */}
             {modal === "view" && activeUser && (
-                <Modal title="User details" onClose={closeModal} size="max-w-3xl">
+                <Modal title="User details" onClose={closeModal} size="max-w-3xl" locked={Boolean(photoPreview)}>
                     {/* Profile header */}
                     <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#E1F0E4] bg-gradient-to-br from-[#E1F0E4]/70 via-white to-white p-4 sm:p-5">
-                        <Initials
-                            name={activeUser.fullName}
-                            size="w-16 h-16 text-base ring-4 ring-white shadow-sm"
-                            picture={pictures[activeUser.email?.toLowerCase()]}
-                        />
+                        {renderAvatar(activeUser, "w-16 h-16 text-base ring-4 ring-white shadow-sm")}
 
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-lg font-semibold text-gray-900">{activeUser.fullName}</p>
@@ -1542,6 +1573,24 @@ export default function Users() {
                             Close
                         </button>
                     </div>
+                </Modal>
+            )}
+
+            {photoPreview && (
+                <Modal title={`Profile photo · ${photoPreview.name}`} onClose={() => setPhotoPreview(null)} size="max-w-2xl">
+                    {photoPreview.url && !photoUnavailable ? (
+                        <img
+                            src={photoPreview.url}
+                            alt={`Profile photo of ${photoPreview.name}`}
+                            className="mx-auto max-h-[65vh] max-w-full rounded-lg object-contain"
+                            onError={() => setPhotoUnavailable(true)}
+                        />
+                    ) : (
+                        <div className="flex flex-col items-center gap-3 py-6">
+                            <Initials name={photoPreview.name} size="h-20 w-20" />
+                            <p className="text-sm text-gray-500">Profile photo unavailable.</p>
+                        </div>
+                    )}
                 </Modal>
             )}
 
