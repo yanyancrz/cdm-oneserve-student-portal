@@ -13,9 +13,6 @@
   },
   "dependencies": {
     "@babel/helper-define-polyfill-provider": "^1.0.0",
-    "@capacitor-mlkit/barcode-scanning": "^8.2.1",
-    "@capacitor/android": "^8.5.2",
-    "@capacitor/core": "^8.5.2",
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.2.0",
     "@fortawesome/react-fontawesome": "^3.3.1",
@@ -36,7 +33,6 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.5.2",
     "@eslint/js": "^10.0.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
