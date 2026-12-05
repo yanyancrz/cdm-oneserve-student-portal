@@ -6,6 +6,7 @@ import "./index.css";
 
 if (import.meta.env.PROD) {
     document.addEventListener("keydown", (event) => {
+        if (typeof event.key !== "string") return;
         const key = event.key.toLowerCase();
         const developerShortcut = ["i", "j", "c"].includes(key) &&
             ((event.ctrlKey && event.shiftKey) || (event.metaKey && event.altKey));
