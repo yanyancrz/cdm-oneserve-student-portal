@@ -5,8 +5,20 @@
     <link rel="icon" type="image/svg+xml" href="/lightlogo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CDM Oneserve Portal</title>
+    <script>
+      const installedLaunch = window.matchMedia("(display-mode: standalone)").matches
+        || navigator.standalone === true;
+      const navigation = performance.getEntriesByType("navigation")[0];
+      if (installedLaunch && (!navigation || navigation.type === "navigate")) {
+        document.documentElement.classList.add("pwa-launch");
+      }
+    </script>
+    <link rel="stylesheet" href="/src/pwa-launch.css" />
   </head>
   <body>
+    <div class="pwa-launch-screen" aria-hidden="true">
+      <div class="pwa-launch-mark"></div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

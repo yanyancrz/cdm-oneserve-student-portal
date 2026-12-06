@@ -1,0 +1,96 @@
+.pwa-launch-screen {
+    display: none;
+}
+
+.pwa-launch .pwa-launch-screen {
+    position: fixed;
+    z-index: 10000;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 50% 46%, #fbf9e9 0%, transparent 48%),
+        linear-gradient(155deg, #f2f7ee 8%, #e2efe2 58%, #cbe1cd 100%);
+    animation: pwa-launch-exit 1.55s both;
+}
+
+.pwa-launch-screen::before {
+    position: absolute;
+    width: min(85vw, 29rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: repeating-radial-gradient(
+        circle,
+        transparent 0 14%,
+        rgb(31 106 67 / 10%) 14.2% 14.6%,
+        transparent 14.8% 19%
+    );
+    mask-image: radial-gradient(circle, transparent 23%, #000 42%, transparent 71%);
+    content: "";
+    animation: pwa-launch-rings 1.25s ease-out both;
+}
+
+.pwa-launch-screen::after {
+    position: absolute;
+    width: min(91vw, 33rem);
+    aspect-ratio: 1;
+    background: radial-gradient(ellipse at 50% 50%, rgb(255 226 129 / 40%) 0%, transparent 57%);
+    content: "";
+    animation: pwa-launch-light 1.25s ease-out both;
+}
+
+.pwa-launch-mark {
+    z-index: 1;
+    width: clamp(12rem, 65vw, 20rem);
+    aspect-ratio: 1.47;
+    background: url("/lightlogo.png") center / contain no-repeat;
+    animation: pwa-launch-logo 1.55s cubic-bezier(.2, .75, .28, 1) both;
+}
+
+@keyframes pwa-launch-logo {
+    0% {
+        opacity: 0;
+        transform: translateY(24px) scale(.72) rotate(-9deg);
+        filter: drop-shadow(0 0 0 transparent);
+    }
+    38% {
+        opacity: 1;
+        transform: translateY(-6px) scale(1.08) rotate(2deg);
+        filter: drop-shadow(0 8px 16px rgb(24 82 43 / 23%));
+    }
+    60%, 77% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotate(0);
+        filter: drop-shadow(0 5px 10px rgb(24 82 43 / 15%));
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-10px) scale(1.06);
+        filter: drop-shadow(0 5px 10px rgb(24 82 43 / 15%));
+    }
+}
+
+@keyframes pwa-launch-rings {
+    0% { opacity: 0; transform: scale(.58); }
+    40% { opacity: 1; }
+    100% { opacity: .5; transform: scale(1.14); }
+}
+
+@keyframes pwa-launch-light {
+    0% { opacity: 0; transform: translate(-22%, 12%) scale(.56); }
+    48% { opacity: .85; }
+    100% { opacity: 0; transform: translate(20%, -12%) scale(1.18); }
+}
+
+@keyframes pwa-launch-exit {
+    0%, 77% { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pwa-launch .pwa-launch-screen {
+        display: none;
+    }
+}

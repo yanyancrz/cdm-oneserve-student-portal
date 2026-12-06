@@ -17,6 +17,7 @@ export default defineConfig({
             registerType: "autoUpdate",
             strategies: "injectManifest",
             srcDir: "src",
+            includeAssets: ["lightlogo.png"],
 
             injectManifest: {
                 // Precache the shell and bundles. The plugin adds the manifest
