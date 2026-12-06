@@ -460,7 +460,7 @@ export default function Login() {
 
     return (
         <>
-            {loading && <LoadingModal message="Signing In..." />}
+            {loading && <LoadingModal branded message="Signing in…" />}
 
             <BackgroundLayout>
                 <div className="auth-page">
@@ -548,17 +548,8 @@ export default function Login() {
                                     disabled={loading}
                                     className="auth-step auth-step-last mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#106A2E] to-[#0E3B22] p-3 text-sm font-semibold text-white shadow-lg shadow-emerald-900/20 transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 active:scale-[0.98] disabled:opacity-70"
                                 >
-                                    {loading ? (
-                                        <>
-                                            <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                                            Signing In...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <LogIn size={17} />
-                                            Sign In
-                                        </>
-                                    )}
+                                    <LogIn size={17} />
+                                    Sign In
                                 </button>
 
                                 {/* ---------- GOOGLE SIGN-IN ---------- */}

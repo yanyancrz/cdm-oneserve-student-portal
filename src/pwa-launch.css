@@ -29,7 +29,7 @@ html.pwa-launch {
     animation: pwa-launch-exit 1.95s ease-in-out both;
 }
 
-.pwa-launch-screen::before {
+:is(.pwa-launch-screen, .pwa-sign-in-art)::before {
     position: absolute;
     width: min(85vw, 29rem);
     aspect-ratio: 1;
@@ -45,7 +45,7 @@ html.pwa-launch {
     animation: pwa-launch-rings 1.65s cubic-bezier(.2, .7, .24, 1) both;
 }
 
-.pwa-launch-screen::after {
+:is(.pwa-launch-screen, .pwa-sign-in-art)::after {
     position: absolute;
     width: min(91vw, 33rem);
     aspect-ratio: 1;
@@ -71,6 +71,41 @@ html.pwa-launch {
     mask: url("/icons/icon-512.png") center / contain no-repeat;
     content: "";
     animation: pwa-launch-shine 900ms 390ms ease-in-out both;
+}
+
+.pwa-sign-in-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+.pwa-sign-in-art::before {
+    width: 10rem;
+    animation-duration: 1.85s;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+.pwa-sign-in-art::after {
+    width: 11rem;
+    animation-duration: 1.85s;
+    animation-iteration-count: infinite;
+}
+
+.pwa-sign-in-art .pwa-launch-mark {
+    width: 8.5rem;
+    animation: pwa-sign-in-logo 1.85s cubic-bezier(.24, .78, .28, 1) infinite;
+}
+
+.pwa-sign-in-art .pwa-launch-mark::after {
+    animation-duration: 1.85s;
+    animation-delay: 0s;
+    animation-iteration-count: infinite;
+}
+
+@keyframes pwa-sign-in-logo {
+    0%, 100% { transform: translateY(2px) scale(.97) rotate(-1deg); }
+    42%, 66% { transform: translateY(-2px) scale(1.02); }
 }
 
 @keyframes pwa-launch-logo {
@@ -116,6 +151,17 @@ html.pwa-launch {
 
 @media (prefers-reduced-motion: reduce) {
     .pwa-launch .pwa-launch-screen {
+        display: none;
+    }
+
+    .pwa-sign-in-art::before,
+    .pwa-sign-in-art::after,
+    .pwa-sign-in-art .pwa-launch-mark,
+    .pwa-sign-in-art .pwa-launch-mark::after {
+        animation: none;
+    }
+
+    .pwa-sign-in-art .pwa-launch-mark::after {
         display: none;
     }
 }
