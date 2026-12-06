@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { API_URL } from "../../config/api";
 import ChangePasswordModal from "./ChangePasswordModal";
+import { YEAR_LEVEL_NOTE } from "./yearLevel";
 import { PushNotificationCard } from "../../push/PushNotificationCard";
 import { signOutEverywhere } from "../../session/deviceSession";
 import {
@@ -739,6 +740,7 @@ export default function Profile() {
                                 label="Year level"
                                 value={profile.yearLevel}
                             />
+                            <p className="text-xs text-gray-600">{YEAR_LEVEL_NOTE}</p>
 
                             <InfoRow
                                 icon={BadgeCheck}

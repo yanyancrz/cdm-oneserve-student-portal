@@ -17,7 +17,6 @@ export default defineConfig({
             registerType: "autoUpdate",
             strategies: "injectManifest",
             srcDir: "src",
-            includeAssets: ["lightlogo.png"],
 
             injectManifest: {
                 // Precache the shell and bundles. The plugin adds the manifest
@@ -41,7 +40,7 @@ export default defineConfig({
                     "Integrated Campus Service Platform",
 
                 theme_color: "#106A2E",
-                background_color: "#F1F1F1",
+                background_color: "#e2efe2",
 
                 display: "standalone",
                 start_url: "/",

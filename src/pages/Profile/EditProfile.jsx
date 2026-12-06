@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { API_URL } from "../../config/api";
 import BackgroundLayout from "../../layouts/BackgroundLayout";
 import BottomNavSpacer from "../../components/Layout/BottomNavSpacer";
+import { YEAR_LEVELS, YEAR_LEVEL_NOTE } from "./yearLevel";
 
 const authHeaders = () => {
     const token =
@@ -27,6 +28,7 @@ export default function EditProfile() {
 
     // Student / Faculty specific fields
     const [studentStatus, setStudentStatus] = useState("");
+    const [yearLevel, setYearLevel] = useState("");
     const [position, setPosition] = useState("");
 
     const [profilePicture, setProfilePicture] = useState(null);
@@ -77,6 +79,7 @@ export default function EditProfile() {
                 setStudentStatus(
                     data.studentStatus || ""
                 );
+                setYearLevel(data.yearLevel || "");
 
                 setPosition(
                     data.position || ""
@@ -184,7 +187,8 @@ export default function EditProfile() {
                         }),
 
                         ...(!isFaculty && {
-                            studentStatus
+                            studentStatus,
+                            ...(yearLevel !== (student.yearLevel || "") && { yearLevel })
                         })
                     })
                 }
@@ -787,25 +791,26 @@ export default function EditProfile() {
 
                                 <div className="mb-6">
 
-                                    <label className="text-sm text-gray-500">
+                                    <label htmlFor="edit-year-level" className="text-sm text-gray-500">
                                         Year Level
                                     </label>
 
-
-                                    <input
-                                        value={
-                                            student.yearLevel || ""
-                                        }
-                                        disabled
-                                        className="
-                                            w-full
-                                            mt-1
-                                            p-3
-                                            rounded-xl
-                                            bg-gray-100
-                                            border
-                                        "
-                                    />
+                                    <select
+                                        id="edit-year-level"
+                                        aria-describedby="edit-year-level-note"
+                                        value={yearLevel}
+                                        onChange={(event) => setYearLevel(event.target.value)}
+                                        className="mt-1 w-full rounded-xl border bg-white p-3"
+                                    >
+                                        <option value="" disabled>Select Year Level</option>
+                                        {student.yearLevel && !YEAR_LEVELS.includes(student.yearLevel) && (
+                                            <option value={student.yearLevel}>{student.yearLevel}</option>
+                                        )}
+                                        {YEAR_LEVELS.map((level) => <option key={level}>{level}</option>)}
+                                    </select>
+                                    <p id="edit-year-level-note" className="mt-2 text-xs text-gray-600">
+                                        {YEAR_LEVEL_NOTE}
+                                    </p>
 
                                 </div>
 

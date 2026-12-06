@@ -1,3 +1,18 @@
+:root {
+    --pwa-launch-color: #e2efe2;
+    --pwa-launch-background:
+        radial-gradient(ellipse at 50% 45%, #fcfaed 0%, transparent 53%),
+        linear-gradient(155deg, #f2f7ee 8%, var(--pwa-launch-color) 58%, #cbe1cd 100%);
+}
+
+html.pwa-launch {
+    background-color: var(--pwa-launch-color);
+}
+
+.pwa-startup-background {
+    background: var(--pwa-launch-background);
+}
+
 .pwa-launch-screen {
     display: none;
 }
@@ -10,10 +25,8 @@
     place-items: center;
     overflow: hidden;
     pointer-events: none;
-    background:
-        radial-gradient(ellipse at 50% 46%, #fbf9e9 0%, transparent 48%),
-        linear-gradient(155deg, #f2f7ee 8%, #e2efe2 58%, #cbe1cd 100%);
-    animation: pwa-launch-exit 1.55s both;
+    background: var(--pwa-launch-background);
+    animation: pwa-launch-exit 1.95s ease-in-out both;
 }
 
 .pwa-launch-screen::before {
@@ -29,7 +42,7 @@
     );
     mask-image: radial-gradient(circle, transparent 23%, #000 42%, transparent 71%);
     content: "";
-    animation: pwa-launch-rings 1.25s ease-out both;
+    animation: pwa-launch-rings 1.65s cubic-bezier(.2, .7, .24, 1) both;
 }
 
 .pwa-launch-screen::after {
@@ -38,37 +51,44 @@
     aspect-ratio: 1;
     background: radial-gradient(ellipse at 50% 50%, rgb(255 226 129 / 40%) 0%, transparent 57%);
     content: "";
-    animation: pwa-launch-light 1.25s ease-out both;
+    animation: pwa-launch-light 1.7s ease-in-out both;
 }
 
 .pwa-launch-mark {
+    position: relative;
     z-index: 1;
-    width: clamp(12rem, 65vw, 20rem);
-    aspect-ratio: 1.47;
-    background: url("/lightlogo.png") center / contain no-repeat;
-    animation: pwa-launch-logo 1.55s cubic-bezier(.2, .75, .28, 1) both;
+    width: clamp(12rem, 84vw, 21rem);
+    aspect-ratio: 1;
+    background: url("/icons/icon-512.png") center / contain no-repeat;
+    animation: pwa-launch-logo 1.95s cubic-bezier(.24, .78, .28, 1) both;
+}
+
+.pwa-launch-mark::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, transparent 43%, rgb(255 249 220 / 65%) 50%, transparent 57%)
+        no-repeat -180% 0 / 220% 100%;
+    mask: url("/icons/icon-512.png") center / contain no-repeat;
+    content: "";
+    animation: pwa-launch-shine 900ms 390ms ease-in-out both;
 }
 
 @keyframes pwa-launch-logo {
     0% {
         opacity: 0;
-        transform: translateY(24px) scale(.72) rotate(-9deg);
-        filter: drop-shadow(0 0 0 transparent);
+        transform: translateY(16px) scale(.86) rotate(-4deg);
     }
-    38% {
+    34% {
         opacity: 1;
-        transform: translateY(-6px) scale(1.08) rotate(2deg);
-        filter: drop-shadow(0 8px 16px rgb(24 82 43 / 23%));
+        transform: translateY(-3px) scale(1.025) rotate(.7deg);
     }
-    60%, 77% {
+    54%, 80% {
         opacity: 1;
-        transform: translateY(0) scale(1) rotate(0);
-        filter: drop-shadow(0 5px 10px rgb(24 82 43 / 15%));
+        transform: none;
     }
     100% {
         opacity: 0;
-        transform: translateY(-10px) scale(1.06);
-        filter: drop-shadow(0 5px 10px rgb(24 82 43 / 15%));
+        transform: translateY(-8px) scale(1.025);
     }
 }
 
@@ -78,6 +98,11 @@
     100% { opacity: .5; transform: scale(1.14); }
 }
 
+@keyframes pwa-launch-shine {
+    from { background-position: 170% 0; }
+    to { background-position: -90% 0; }
+}
+
 @keyframes pwa-launch-light {
     0% { opacity: 0; transform: translate(-22%, 12%) scale(.56); }
     48% { opacity: .85; }
@@ -85,7 +110,7 @@
 }
 
 @keyframes pwa-launch-exit {
-    0%, 77% { opacity: 1; }
+    0%, 78% { opacity: 1; }
     100% { opacity: 0; visibility: hidden; }
 }
 

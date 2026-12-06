@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { API_URL } from "../../config/api";
 import BackgroundLayout from "../../layouts/BackgroundLayout";
 import BottomNavSpacer from "../../components/Layout/BottomNavSpacer";
+import { YEAR_LEVELS, YEAR_LEVEL_NOTE } from "./yearLevel";
 
 const authHeaders = () => {
     const token =
@@ -924,14 +925,13 @@ export default function SetupProfile() {
 
                             <div>
 
-                                <label className="
-                                    text-sm
-                                    text-gray-600
-                                ">
+                                <label htmlFor="setup-year-level" className="text-sm text-gray-600">
                                     Year Level
                                 </label>
 
                                 <select
+                                    id="setup-year-level"
+                                    aria-describedby="setup-year-level-note"
                                     value={yearLevel}
                                     onChange={(e) =>
                                         setYearLevel(
@@ -955,23 +955,12 @@ export default function SetupProfile() {
                                         Select Year Level
                                     </option>
 
-                                    <option>
-                                        1st Year
-                                    </option>
-
-                                    <option>
-                                        2nd Year
-                                    </option>
-
-                                    <option>
-                                        3rd Year
-                                    </option>
-
-                                    <option>
-                                        4th Year
-                                    </option>
+                                    {YEAR_LEVELS.map((level) => <option key={level}>{level}</option>)}
 
                                 </select>
+                                <p id="setup-year-level-note" className="mt-2 text-xs text-gray-600">
+                                    {YEAR_LEVEL_NOTE}
+                                </p>
 
                             </div>
 
