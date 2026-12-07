@@ -22,7 +22,7 @@ import { rememberSessionKey } from "../../session/deviceSession";
 import { GUIDANCE_HEAD_HOME_ROUTE } from "../../guidance-admin/utils/session";
 import { LOST_FOUND_ADMIN_HOME_ROUTE } from "../../lost-found/session";
 
-export default function Login() {
+export default function Login({ adminOnly = false }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
@@ -45,6 +45,8 @@ export default function Login() {
     const googleCallbackRef = useRef(null);
 
     const checkPWAAccess = () => {
+        // The dedicated admin portal is intentionally available in a browser.
+        if (adminOnly) return true;
         // DEV MODE: allow testing directly from localhost/browser
         if (import.meta.env.DEV) {
             return true;
@@ -130,6 +132,22 @@ export default function Login() {
             const role = String(user.role || user.userRole || "")
                 .trim()
                 .toLowerCase();
+
+            const adminRoles = new Set([
+                "admin", "superadmin", "super_admin", "super-admin",
+                "clinicadmin", "clinic_admin", "clinic-admin",
+                "libraryadmin", "library_admin", "library-admin",
+                "guidanceadmin", "guidance_admin", "guidance-admin",
+                "lostfoundadmin", "lostfound_admin", "lostfound-admin",
+                "lostfoundsuperadmin", "lostfound_super_admin", "lostfound-super-admin",
+                "lostfoundsubadmin", "lostfound_sub_admin", "lostfound-subadmin",
+            ]);
+
+            if (adminOnly && !adminRoles.has(role)) {
+                clearSession();
+                toast.error("This sign-in page is for admin accounts only.");
+                return;
+            }
 
             // ---------- DEVICE ----------
             const deviceType = getDeviceType();
@@ -472,6 +490,12 @@ export default function Login() {
                         <section className="flex flex-col items-center">
                             <div className="auth-card auth-enter w-full max-w-md p-5 sm:p-8 lg:p-9">
                                 <AuthCardHeader page="login" />
+                                {adminOnly && (
+                                    <div className="mb-5 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
+                                        <p className="text-sm font-semibold text-emerald-900">Admin Portal</p>
+                                        <p className="mt-1 text-xs leading-5 text-emerald-800">Sign in with your assigned admin account. Your role determines which dashboard and tools you can access.</p>
+                                    </div>
+                                )}
 
                                 {/* ---------- EMAIL ---------- */}
                                 <div className="auth-step mb-3.5">
@@ -584,6 +608,9 @@ export default function Login() {
                             <p className="mt-6 text-center text-xs text-slate-600">
                                 Colegio de Montalban &middot; CDM OneServe
                             </p>
+                            <Link to={adminOnly ? "/" : "/admin/login"} className="mt-2 text-xs font-medium text-[#106A2E] hover:underline">
+                                {adminOnly ? "Student / Faculty sign in" : "Admin sign in"}
+                            </Link>
                         </section>
                     </div>
                 </div>

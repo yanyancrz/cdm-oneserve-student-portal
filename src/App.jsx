@@ -126,6 +126,7 @@ function App() {
                         </PWAInstallGuard>
                     }
                 />
+                <Route path="/admin/login" element={<Login adminOnly />} />
                 <Route
                     path="/register"
                     element={
@@ -225,14 +226,12 @@ function App() {
                 {/* ================= GUIDANCE COUNSELOR (mobile) ================= */}
                 {guidanceCounselorRoutes}
 
-                {/* ================= ADMIN PORTAL (PWA + desktop) ================= */}
+                {/* ================= ADMIN PORTAL (browser + desktop) ================= */}
                 <Route
                     element={
-                        <PWAInstallGuard>
-                            <DeviceRestriction type="desktop">
-                                <AdminLayout />
-                            </DeviceRestriction>
-                        </PWAInstallGuard>
+                        <DeviceRestriction type="desktop">
+                            <AdminLayout />
+                        </DeviceRestriction>
                     }
                 >
                     <Route path="/admin/dashboard" element={<AdminDashboard />} />

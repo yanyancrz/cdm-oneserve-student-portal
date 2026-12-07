@@ -1,4 +1,4 @@
-import { Link, Outlet, useNavigate, useLocation } from "react-router-dom";
+import { Link, Outlet, useNavigate, useLocation, Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Megaphone, CalendarDays, BarChart3, ScrollText, ChevronDown, LayoutGrid, BookOpen, Stethoscope, Compass, SearchCheck } from "lucide-react";
 import { API_URL } from "../config/api";
@@ -6,9 +6,6 @@ import Logo from "../assets/images/cdm-white.png";
 import BackgroundImage from "../assets/images/admin-bg.png";
 import "../styles/admin-service-print.css";
 import "../styles/super-admin.css";
-
-// Route ng Login page. Palitan kung iba ang path.
-const LOGIN_PATH = "/";
 
 // Lahat ng keys na sine-save ng Login.jsx (same list as the Library Scanner).
 const SESSION_KEYS = [
@@ -56,6 +53,11 @@ export default function AdminLayout() {
     const activeService = serviceGroups.find((group) => location.pathname.startsWith(group.path));
     const [servicesOpen, setServicesOpen] = useState(Boolean(activeService));
     const [openService, setOpenService] = useState(activeService?.id || null);
+    const normalizedRole = (localStorage.getItem("userRole") || localStorage.getItem("role") || "").trim().toLowerCase();
+    const allowedAdminRoles = new Set([
+        "admin", "superadmin", "super_admin", "super-admin",
+        "clinicadmin", "clinic_admin", "clinic-admin",
+    ]);
 
     useEffect(() => {
         if (activeService) {
@@ -63,6 +65,14 @@ export default function AdminLayout() {
             setOpenService(activeService.id);
         }
     }, [activeService?.id]);
+
+    if (!localStorage.getItem("token") && !localStorage.getItem("authToken")) {
+        return <Navigate to="/admin/login" replace />;
+    }
+
+    if (!allowedAdminRoles.has(normalizedRole)) {
+        return <Navigate to="/admin/login" replace />;
+    }
 
     // =====================================================
     // LOGOUT
@@ -78,7 +88,7 @@ export default function AdminLayout() {
         });
 
         // replace: true para hindi makabalik sa admin page gamit ang Back button.
-        navigate(LOGIN_PATH, { replace: true });
+        navigate("/admin/login", { replace: true });
     };
 
     const navItems = [
