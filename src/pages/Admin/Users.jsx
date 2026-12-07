@@ -2,6 +2,7 @@ import AdminFilterPanel from "./AdminFilterPanel";
 import AdminPageHeader from "./AdminPageHeader";
 import UserSupportingDocument from "./UserSupportingDocument";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
     Plus,
@@ -12,7 +13,6 @@ import {
     RefreshCw,
     Users as UsersIcon,
     UserCheck,
-    Clock3,
     History,
     LogOut,
     Ban,
@@ -46,7 +46,6 @@ import {
     FONTS_HREF,
     FONTS_LINK_ID,
     PAGE_SIZES,
-    STATUS_FILTERS,
     INSTITUTES,
     INSTITUTE_PROGRAMS,
     focusRing,
@@ -71,6 +70,7 @@ import {
 // ─────────────────────────────────────────────────────────────
 const ROLE_FILTERS = ["All", "Student", "Faculty"];
 const MEMBER_ROLE_OPTIONS = ["Student", "Faculty"];
+const MEMBER_STATUS_FILTERS = ["All statuses", "Active", "Suspended", "Deleted"];
 
 // Students + faculty only - heads and admins live on ServiceHeads.jsx.
 const isMemberRole = (role) => role === "Student" || role === "Faculty";
@@ -288,16 +288,21 @@ function MemberForm({ onCancel, onSubmit, submitting, serverError }) {
 // Main users page (students + faculty only)
 // ─────────────────────────────────────────────────────────────
 export default function Users() {
+    const [searchParams] = useSearchParams();
+    const requestedRole = searchParams.get("role");
+    const requestedStatus = searchParams.get("status");
+    const requestedView = searchParams.get("view");
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     const [search, setSearch] = useState("");
-    const [roleFilter, setRoleFilter] = useState("All");
-    const [statusFilter, setStatusFilter] = useState("All statuses");
+    const [roleFilter, setRoleFilter] = useState(["Student", "Faculty"].includes(requestedRole) ? requestedRole : "All");
+    const [statusFilter, setStatusFilter] = useState(MEMBER_STATUS_FILTERS.includes(requestedStatus) ? requestedStatus : "All statuses");
+    const [profileFilter, setProfileFilter] = useState("all");
     const [instituteFilter, setInstituteFilter] = useState("All institutes");
     const [courseFilter, setCourseFilter] = useState("All courses");
-    const [directoryView, setDirectoryView] = useState("all");
+    const [directoryView, setDirectoryView] = useState(requestedView === "inactive" ? "inactive" : "all");
 
     const [sort, setSort] = useState({ key: null, dir: "asc" });
     const [page, setPage] = useState(1);
@@ -456,6 +461,7 @@ export default function Users() {
         setDirectoryView("all");
         setRoleFilter("All");
         setStatusFilter("All statuses");
+        setProfileFilter("all");
         setInstituteFilter("All institutes");
         setCourseFilter("All courses");
     };
@@ -491,6 +497,9 @@ export default function Users() {
                 || u.role === roleFilter;
 
             const matchesStatus = statusFilter === "All statuses" || u.status === statusFilter;
+            const matchesProfile = profileFilter === "all"
+                || (profileFilter === "complete" && u.isProfileComplete === true)
+                || (profileFilter === "incomplete" && u.isProfileComplete !== true);
 
             const matchesInstitute =
                 instituteFilter === "All institutes" ||
@@ -499,7 +508,7 @@ export default function Users() {
             const matchesCourse =
                 !showCourseFilter || courseFilter === "All courses" || u.course === courseFilter;
 
-            return matchesSearch && matchesRole && matchesStatus && matchesInstitute && matchesCourse;
+            return matchesSearch && matchesRole && matchesStatus && matchesProfile && matchesInstitute && matchesCourse;
         });
     }, [
         users,
@@ -507,6 +516,7 @@ export default function Users() {
         search,
         roleFilter,
         statusFilter,
+        profileFilter,
         instituteFilter,
         courseFilter,
         showCourseFilter,
@@ -525,6 +535,13 @@ export default function Users() {
     }
     if (statusFilter !== "All statuses") {
         activeChips.push({ key: "status", label: statusFilter, clear: () => setStatusFilter("All statuses") });
+    }
+    if (profileFilter !== "all") {
+        activeChips.push({
+            key: "profile",
+            label: profileFilter === "complete" ? "Complete profile" : "Incomplete profile",
+            clear: () => setProfileFilter("all"),
+        });
     }
     if (instituteFilter !== "All institutes") {
         activeChips.push({
@@ -569,7 +586,7 @@ export default function Users() {
 
     useEffect(() => {
         setPage(1);
-    }, [search, roleFilter, statusFilter, instituteFilter, courseFilter, directoryView, sort, pageSize]);
+    }, [search, roleFilter, statusFilter, profileFilter, instituteFilter, courseFilter, directoryView, sort, pageSize]);
 
     const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
     const currentPage = Math.min(page, totalPages);
@@ -580,21 +597,32 @@ export default function Users() {
     const stats = useMemo(() => {
         const accounts = users.filter((u) => u.status !== "Deleted");
         const count = (status) => accounts.filter((u) => u.status === status).length;
+        const completeProfiles = accounts.filter((u) => u.isProfileComplete === true).length;
+        const incompleteProfiles = accounts.length - completeProfiles;
 
         return [
-            { key: "All statuses", kind: "status", label: "Total users", value: accounts.length, icon: UsersIcon, tone: "bg-gray-100 text-[#1F1F1F]", number: "text-[#1F1F1F]" },
+            { key: "all", kind: "all", label: "Total users", value: accounts.length, icon: UsersIcon, tone: "bg-gray-100 text-[#1F1F1F]", number: "text-[#1F1F1F]" },
             { key: "Active", kind: "status", label: "Active", value: count("Active"), icon: UserCheck, tone: "bg-[#E1F0E4] text-[#106A2E]", number: "text-[#106A2E]" },
-            { key: "Pending", kind: "status", label: "Pending", value: count("Pending"), icon: Clock3, tone: "bg-amber-50 text-amber-600", number: "text-amber-600" },
-            { key: "Suspended", kind: "status", label: "Suspended", value: count("Suspended"), icon: Ban, tone: "bg-red-50 text-red-500", number: "text-red-600" },
+            { key: "complete", kind: "profile", label: "Complete profiles", value: completeProfiles, icon: UserCheck, tone: "bg-[#E1F0E4] text-[#106A2E]", number: "text-[#106A2E]" },
+            { key: "incomplete", kind: "profile", label: "Incomplete profiles", value: incompleteProfiles, icon: UsersIcon, tone: "bg-amber-50 text-amber-600", number: "text-amber-600" },
         ];
     }, [users]);
 
     const applyStatFilter = (stat) => {
-        setStatusFilter(stat.key);
+        setSearch("");
+        setDirectoryView("all");
+        setRoleFilter("All");
+        setProfileFilter(stat.kind === "profile" ? stat.key : "all");
+        setStatusFilter(stat.kind === "status" ? stat.key : "All statuses");
+        setInstituteFilter("All institutes");
+        setCourseFilter("All courses");
     };
 
-    const isStatSelected = (stat) =>
-        statusFilter === stat.key;
+    const isStatSelected = (stat) => stat.kind === "profile"
+        ? profileFilter === stat.key
+        : stat.kind === "all"
+            ? statusFilter === "All statuses" && profileFilter === "all"
+            : statusFilter === stat.key && profileFilter === "all";
 
     // ── Modal helpers ───────────────────────────────────────
     const openAddMember = () => {
@@ -998,12 +1026,11 @@ export default function Users() {
                 })}
             </div>
 
-            {/* Stats (also status filters) */}
+            {/* Summary cards also filter the directory. */}
             <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
                 {stats.map((stat) => {
                     const StatIcon = stat.icon;
                     const selected = isStatSelected(stat);
-
                     return (
                         <button
                             key={`${stat.kind}:${stat.key}`}
@@ -1106,7 +1133,7 @@ export default function Users() {
                         aria-label="Filter by status"
                         className={selectClass}
                     >
-                        {STATUS_FILTERS.map((status) => (
+                        {MEMBER_STATUS_FILTERS.map((status) => (
                             <option key={status} value={status}>
                                 {status}
                             </option>

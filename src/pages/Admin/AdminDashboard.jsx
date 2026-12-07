@@ -170,9 +170,17 @@ export default function AdminDashboard() {
     const overviewStats = [
         ...stats,
         { label: "Active Users", value: dashboard.activeUsers, description: "Active accounts" },
-        { label: "Inactive Users", value: dashboard.inactiveUsers, description: "Inactive accounts" },
+        { label: "Non-active Users", value: dashboard.inactiveUsers, description: "Accounts that are not currently active" },
         { label: "Total Administrators", value: dashboard.totalAdministrators ?? dashboard.totalAdmins, description: "Administrator accounts" },
     ];
+    const statRoutes = {
+        "Total Users": "/admin/users",
+        "Total Students": "/admin/users?role=Student",
+        "Total Faculty": "/admin/users?role=Faculty",
+        "Active Users": "/admin/users?status=Active",
+        "Non-active Users": "/admin/users?view=inactive",
+        "Total Administrators": "/admin/service-heads",
+    };
 
     // --------------------------------------------------
     // SKELETON
@@ -215,11 +223,12 @@ export default function AdminDashboard() {
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             {overviewStats.map((item) => (
-                                <article key={item.label} className="admin-surface rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+                                <Link key={item.label} to={statRoutes[item.label]} className="admin-surface block rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
                                     <p className="text-xs font-medium text-gray-500">{item.label}</p>
                                     <p className="mt-2 text-2xl font-semibold text-[#1F1F1F]">{isLoading ? "…" : metricValue(item.value)}</p>
                                     <p className="mt-1 text-[11px] text-gray-400">{item.description}</p>
-                                </article>
+                                    <span className="mt-3 block text-[11px] font-semibold text-[#106A2E]">View accounts →</span>
+                                </Link>
                             ))}
                         </div>
                     </section>
@@ -268,13 +277,19 @@ export default function AdminDashboard() {
                                         DEFAULT_ACCENT;
 
                                     const userCount = module.userCount;
+                                    const moduleSlug = module.name === "Lost & Found" ? "lost-found" : module.name.toLowerCase();
+                                    const modulePath = module.name === "Clinic"
+                                        ? "/admin/services/clinic/overview?view=overview"
+                                        : `/admin/services/${moduleSlug}?view=overview`;
 
                                     return (
-                                        <div
+                                        <Link
                                             key={index}
+                                            to={modulePath}
                                             className="
                                                 group
                                                 relative
+                                                block
                                                 overflow-hidden
                                                 rounded-2xl
                                                 border
@@ -285,6 +300,9 @@ export default function AdminDashboard() {
                                                 transition
                                                 hover:-translate-y-0.5
                                                 hover:shadow-md
+                                                focus-visible:outline-none
+                                                focus-visible:ring-2
+                                                focus-visible:ring-emerald-700
                                             "
                                         >
                                             <div
@@ -324,11 +342,8 @@ export default function AdminDashboard() {
                                             <p className="relative mt-2 text-[11px] leading-4 text-gray-400">
                                                 {module.usageNote || "No usage note supplied by the dashboard API."}
                                             </p>
-                                            {module.name === "Clinic" && <Link to="/admin/services/clinic?view=records" className="relative mt-4 inline-block text-xs font-semibold text-[#106A2E] hover:underline">View medical records</Link>}
-
-
-
-                                        </div>
+                                            <span className="relative mt-4 inline-block text-xs font-semibold text-[#106A2E]">Open {module.name} overview →</span>
+                                        </Link>
                                     );
                                 })}
                             </div>

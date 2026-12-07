@@ -56,12 +56,26 @@ const configByModule = {
             return all[view] || all.overview;
         },
     },
+    clinic: {
+        title: "Clinic monitoring", endpoint: "clinic", dataKey: "summary",
+        description: "Clinic integration health and usage totals. Medical record details are not shown here.",
+        note: "This overview shows integration health and aggregate usage only. Medical record details remain in the Clinic records page.",
+        cards: data => [
+            ["Calls in 24 hours", data.calls24h, Activity],
+            ["Successful calls", data.success24h, ShieldCheck],
+            ["Failed calls", data.failed24h, Activity],
+            ["Students with records", data.studentsWithRecords, Users],
+            ["Students active this week", data.studentsActiveThisWeek, Users],
+            ["Average latency (ms)", data.averageLatencyMs, Activity],
+        ],
+    },
 };
 
 const featureLabels = {
     library: { overview: "Overview", inventory: "Inventory", circulation: "Circulation", reservations: "Reservations", activity: "Recent activity" },
     guidance: { overview: "Overview", appointments: "Appointments", counselors: "Counselors", systems: "Narrative Reports" },
     "lost-found": { overview: "Overview", reports: "Reports", claims: "Claims", pickups: "Pickups", activity: "Recent activity" },
+    clinic: { overview: "Overview" },
 };
 
 export default function AdminServiceOversight({ module }) {

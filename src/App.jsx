@@ -237,6 +237,7 @@ function App() {
                     <Route path="/admin/dashboard" element={<AdminDashboard />} />
                     <Route path="/admin/users" element={<Users />} />
                     <Route path="/admin/services/clinic" element={<ClinicIntegration />} />
+                    <Route path="/admin/services/clinic/overview" element={<AdminServiceOversight module="clinic" />} />
                     <Route path="/admin/services/library" element={<AdminServiceOversight module="library" />} />
                     <Route path="/admin/audit-logs" element={<AuditLogs />} />
                     <Route path="/admin/services/guidance" element={<AdminServiceOversight module="guidance" />} />
