@@ -20,6 +20,7 @@ import {
     ChevronLeft,
     ChevronRight,
     RotateCcw,
+    CircleAlert,
 } from "lucide-react";
 import { API_URL } from "../../config/api";
 import {
@@ -1173,16 +1174,24 @@ export default function Users() {
             {error && (
                 <div
                     role="alert"
-                    className="mb-4 flex items-center justify-between gap-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+                    aria-live="assertive"
+                    className="admin-alert mb-4"
                 >
-                    <span>{error}</span>
-
+                    <CircleAlert size={19} className="admin-alert-icon" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold">Could not load users</p>
+                        <p className="mt-1 break-words text-xs leading-5 text-red-800">{error}</p>
+                    </div>
                     <button
                         type="button"
                         onClick={() => loadUsers()}
-                        className={`rounded font-semibold underline ${focusRing}`}
+                        className="inline-flex min-h-9 flex-none items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-800 transition hover:bg-red-50"
                     >
+                        <RefreshCw size={14} />
                         Retry
+                    </button>
+                    <button type="button" aria-label="Dismiss users alert" onClick={() => setError(null)} className="admin-alert-dismiss">
+                        <X size={17} />
                     </button>
                 </div>
             )}

@@ -1,6 +1,7 @@
 import AdminPageHeader from "./AdminPageHeader";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { CircleAlert, RefreshCw, X } from "lucide-react";
 import { API_URL } from "../../config/api";
 
 // Accent colors for the per-module statistic cards.
@@ -35,6 +36,7 @@ export default function AdminDashboard() {
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState("");
     const [period, setPeriod] = useState("weekly");
+    const [refreshKey, setRefreshKey] = useState(0);
 
     const adminName =
         localStorage.getItem("adminName") ||
@@ -51,6 +53,7 @@ export default function AdminDashboard() {
 
     useEffect(() => {
         const loadDashboard = async () => {
+            setIsLoading(true);
             try {
                 // Kailangan na ng token dahil may [Authorize]
                 // na ang /api/admin/dashboard
@@ -119,7 +122,7 @@ export default function AdminDashboard() {
         };
 
         loadDashboard();
-    }, [period]);
+    }, [period, refreshKey]);
 
     // --------------------------------------------------
     // DATE
@@ -209,8 +212,24 @@ export default function AdminDashboard() {
                 <div className="w-full">
 
                     {loadError && (
-                        <div role="alert" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                            Dashboard data could not be refreshed: {loadError}
+                        <div role="alert" aria-live="assertive" className="admin-alert mb-5">
+                            <CircleAlert size={19} className="admin-alert-icon" aria-hidden="true" />
+                            <div className="min-w-0 flex-1">
+                                <p className="text-sm font-semibold">Dashboard data could not be refreshed</p>
+                                <p className="mt-1 break-words text-xs leading-5 text-red-800">{loadError}</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => { setIsLoading(true); setRefreshKey((key) => key + 1); }}
+                                className="inline-flex min-h-9 flex-none items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-800 transition hover:bg-red-50 disabled:opacity-60"
+                                disabled={isLoading}
+                            >
+                                <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
+                                Retry
+                            </button>
+                            <button type="button" aria-label="Dismiss dashboard alert" onClick={() => setLoadError("")} className="admin-alert-dismiss">
+                                <X size={17} />
+                            </button>
                         </div>
                     )}
 

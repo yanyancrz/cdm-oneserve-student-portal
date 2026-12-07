@@ -11,6 +11,7 @@
     max-width: 80rem;
     margin-inline: auto;
     padding: 1.5rem 1rem 3rem;
+    animation: super-admin-page-enter .42s cubic-bezier(.2, .75, .3, 1) both;
 }
 
 .super-admin-content .admin-surface {
@@ -52,12 +53,87 @@
 .super-admin-content :where(tbody tr:hover) { background-color: #f9fafb; }
 .super-admin-content :where(tbody td) { vertical-align: middle; }
 
+.super-admin-content .admin-page :where(a.admin-surface, button.admin-surface) {
+    animation: super-admin-card-enter .38s cubic-bezier(.2, .75, .3, 1) both;
+    transition: box-shadow .2s ease, border-color .2s ease, background-color .2s ease;
+}
+
+.super-admin-content .admin-page :where(a.admin-surface, button.admin-surface):nth-child(2) { animation-delay: 45ms; }
+.super-admin-content .admin-page :where(a.admin-surface, button.admin-surface):nth-child(3) { animation-delay: 90ms; }
+.super-admin-content .admin-page :where(a.admin-surface, button.admin-surface):nth-child(4) { animation-delay: 135ms; }
+.super-admin-content .admin-page :where(a.admin-surface, button.admin-surface):nth-child(5) { animation-delay: 180ms; }
+.super-admin-content .admin-page :where(a.admin-surface, button.admin-surface):nth-child(6) { animation-delay: 225ms; }
+
+.super-admin-content .admin-page :where(a.admin-surface, button.admin-surface):hover {
+    box-shadow: 0 12px 28px rgb(15 61 35 / .09);
+}
+
+.super-admin-content .admin-page [role="alert"] {
+    animation: super-admin-alert-enter .3s cubic-bezier(.2, .75, .3, 1) both;
+}
+
+.super-admin-content .admin-page .admin-alert {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .75rem;
+    border: 1px solid #fecaca;
+    border-left-width: 4px;
+    border-radius: 1rem;
+    background: linear-gradient(110deg, #fff7f7, #fff);
+    padding: .9rem 1rem;
+    color: #7f1d1d;
+    box-shadow: 0 8px 24px rgb(127 29 29 / .07);
+}
+
+.super-admin-content .admin-alert-icon {
+    flex: none;
+    margin-top: .1rem;
+}
+
+.super-admin-content .admin-alert-dismiss {
+    display: grid;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: .6rem;
+    color: #991b1b;
+}
+
+.super-admin-content .admin-alert-dismiss:hover { background: #fee2e2; }
+
+.admin-alert-dialog-enter {
+    animation: super-admin-dialog-enter .22s cubic-bezier(.2, .75, .3, 1) both;
+}
+
+@keyframes super-admin-page-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes super-admin-alert-enter {
+    from { opacity: 0; transform: translateY(-6px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes super-admin-card-enter {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes super-admin-dialog-enter {
+    from { opacity: 0; transform: translateY(8px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 @media (min-width: 640px) {
     .super-admin-content .admin-page { padding: 1.75rem 1.5rem 3rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .super-admin-content *, .super-admin-content *::before, .super-admin-content *::after {
+    .super-admin-content *, .super-admin-content *::before, .super-admin-content *::after,
+    .admin-alert-dialog-enter {
         transition: none !important;
         animation: none !important;
     }

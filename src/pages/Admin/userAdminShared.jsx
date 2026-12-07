@@ -245,7 +245,7 @@ export function ConfirmDialog({ config, onClose }) {
                 aria-modal="true"
                 aria-labelledby="users-confirm-title"
                 aria-describedby="users-confirm-desc"
-                className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+                className="admin-alert-dialog-enter w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
             >
                 <div
                     className={`flex h-11 w-11 items-center justify-center rounded-xl ${
