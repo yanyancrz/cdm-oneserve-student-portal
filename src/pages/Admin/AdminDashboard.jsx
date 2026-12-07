@@ -170,7 +170,6 @@ export default function AdminDashboard() {
     const overviewStats = [
         ...stats,
         { label: "Active Users", value: dashboard.activeUsers, description: "Active accounts" },
-        { label: "Non-active Users", value: dashboard.inactiveUsers, description: "Accounts that are not currently active" },
         { label: "Total Administrators", value: dashboard.totalAdministrators ?? dashboard.totalAdmins, description: "Administrator accounts" },
     ];
     const statRoutes = {
@@ -178,7 +177,6 @@ export default function AdminDashboard() {
         "Total Students": "/admin/users?role=Student",
         "Total Faculty": "/admin/users?role=Faculty",
         "Active Users": "/admin/users?status=Active",
-        "Non-active Users": "/admin/users?view=inactive",
         "Total Administrators": "/admin/service-heads",
     };
 
