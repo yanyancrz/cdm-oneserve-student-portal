@@ -291,7 +291,6 @@ export default function Users() {
     const [searchParams] = useSearchParams();
     const requestedRole = searchParams.get("role");
     const requestedStatus = searchParams.get("status");
-    const requestedView = searchParams.get("view");
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -302,7 +301,7 @@ export default function Users() {
     const [profileFilter, setProfileFilter] = useState("all");
     const [instituteFilter, setInstituteFilter] = useState("All institutes");
     const [courseFilter, setCourseFilter] = useState("All courses");
-    const [directoryView, setDirectoryView] = useState(requestedView === "inactive" ? "inactive" : "all");
+    const [directoryView, setDirectoryView] = useState("all");
 
     const [sort, setSort] = useState({ key: null, dir: "asc" });
     const [page, setPage] = useState(1);
@@ -473,8 +472,7 @@ export default function Users() {
             const role = String(u.role || "").toLowerCase();
             const matchesView = (directoryView === "all" && u.status !== "Deleted")
                 || (directoryView === "students" && role === "student")
-                || (directoryView === "faculty" && role === "faculty")
-                || (directoryView === "inactive" && u.status !== "Active" && u.status !== "Deleted");
+                || (directoryView === "faculty" && role === "faculty");
             if (!matchesView) return false;
 
             const matchesSearch =
@@ -603,6 +601,7 @@ export default function Users() {
         return [
             { key: "all", kind: "all", label: "Total users", value: accounts.length, icon: UsersIcon, tone: "bg-gray-100 text-[#1F1F1F]", number: "text-[#1F1F1F]" },
             { key: "Active", kind: "status", label: "Active", value: count("Active"), icon: UserCheck, tone: "bg-[#E1F0E4] text-[#106A2E]", number: "text-[#106A2E]" },
+            { key: "Suspended", kind: "status", label: "Suspended", value: count("Suspended"), icon: Ban, tone: "bg-red-50 text-red-500", number: "text-red-600" },
             { key: "complete", kind: "profile", label: "Complete profiles", value: completeProfiles, icon: UserCheck, tone: "bg-[#E1F0E4] text-[#106A2E]", number: "text-[#106A2E]" },
             { key: "incomplete", kind: "profile", label: "Incomplete profiles", value: incompleteProfiles, icon: UsersIcon, tone: "bg-amber-50 text-amber-600", number: "text-amber-600" },
         ];
@@ -1013,11 +1012,10 @@ export default function Users() {
             </AdminPageHeader>
 
             <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="User account views">
-                {[["all", "All users"], ["students", "Students"], ["faculty", "Faculty"], ["inactive", "Inactive accounts"]].map(([key, label]) => {
+                {[["all", "All users"], ["students", "Students"], ["faculty", "Faculty"]].map(([key, label]) => {
                     const count = key === "all" ? users.filter(u => u.status !== "Deleted").length
                         : key === "students" ? users.filter(u => u.role === "Student").length
-                        : key === "faculty" ? users.filter(u => u.role === "Faculty").length
-                        : users.filter(u => u.status !== "Active" && u.status !== "Deleted").length;
+                        : users.filter(u => u.role === "Faculty").length;
                     return <button key={key} type="button" role="tab" aria-selected={directoryView === key}
                         onClick={() => { setDirectoryView(key); setRoleFilter("All"); setPage(1); }}
                         className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${directoryView === key ? "border-[#0E3B22] bg-[#0E3B22] text-white" : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"}`}>
@@ -1027,7 +1025,7 @@ export default function Users() {
             </div>
 
             {/* Summary cards also filter the directory. */}
-            <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-5">
                 {stats.map((stat) => {
                     const StatIcon = stat.icon;
                     const selected = isStatSelected(stat);
