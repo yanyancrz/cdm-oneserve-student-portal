@@ -489,7 +489,7 @@ export default function Login({ adminOnly = false }) {
                         {/* ================= LOGIN CARD ================= */}
                         <section className="flex flex-col items-center">
                             <div className="auth-card auth-enter w-full max-w-md p-5 sm:p-8 lg:p-9">
-                                <AuthCardHeader page="login" />
+                                <AuthCardHeader page="login" showTabs={!adminOnly} />
                                 {adminOnly && (
                                     <div className="mb-5 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
                                         <p className="text-sm font-semibold text-emerald-900">Admin Portal</p>

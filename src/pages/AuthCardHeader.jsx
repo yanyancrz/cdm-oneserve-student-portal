@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import CdmLogo from "../assets/images/cdm-logo.png";
 
-export default function AuthCardHeader({ page }) {
+export default function AuthCardHeader({ page, showTabs = true }) {
     const registering = page === "register";
 
     return (
@@ -15,10 +15,12 @@ export default function AuthCardHeader({ page }) {
                     </h1>
                 </div>
             </div>
-            <nav aria-label="Account access" className="auth-tabs" data-page={page}>
-                <Link to="/" aria-current={registering ? undefined : "page"}>Log In</Link>
-                <Link to="/register" aria-current={registering ? "page" : undefined}>Register</Link>
-            </nav>
+            {showTabs && (
+                <nav aria-label="Account access" className="auth-tabs" data-page={page}>
+                    <Link to="/" aria-current={registering ? undefined : "page"}>Log In</Link>
+                    <Link to="/register" aria-current={registering ? "page" : undefined}>Register</Link>
+                </nav>
+            )}
         </header>
     );
 }
