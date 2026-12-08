@@ -11,7 +11,6 @@ import {
 import toast from "react-hot-toast";
 
 import LoadingModal from "../../components/LoadingModal/LoadingModal";
-import AIAssistant from "../../components/AIAssistant/AIAssistant";
 import BackgroundLayout from "../../layouts/BackgroundLayout";
 import AuthCardHeader from "../AuthCardHeader";
 import AuthServicePanel from "../AuthServicePanel";
@@ -616,7 +615,6 @@ export default function Login({ adminOnly = false }) {
                     </div>
                 </div>
             </BackgroundLayout>
-            {!adminOnly && <AIAssistant />}
         </>
     );
 }
