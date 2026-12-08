@@ -30,7 +30,7 @@
 }
 
 .servy-wave-hand { display: block; width: 100%; height: 100%; overflow: visible; }
-.servy-model { background: transparent; --poster-color: transparent; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 16%)); }
+.servy-model { background: transparent !important; background-color: transparent !important; border: 0 !important; box-shadow: none !important; filter: none !important; --poster-color: transparent; }
 .servy-launcher-button { width: clamp(288px, 24vw, 384px); height: clamp(288px, 24vw, 384px); padding: 0; border: 0; box-shadow: none; }
 .servy-model-launcher { width: 100%; height: 100%; }
 

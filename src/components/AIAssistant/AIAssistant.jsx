@@ -327,7 +327,6 @@ export default function AIAssistant() {
                         rotation-per-second="18deg"
                         camera-orbit="0deg 75deg 110%"
                         interaction-prompt="none"
-                        shadow-intensity="0.6"
                     />
                     <span className="servy-wave-badge"><ServyWaveHand /></span>
                 </button>
@@ -340,7 +339,7 @@ export default function AIAssistant() {
                     className="fixed inset-x-4 bottom-24 top-24 z-40 mx-auto flex w-auto max-w-md flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
                 >
                     {/* Header */}
-                    <div className="flex items-center gap-3 border-b border-slate-100 bg-white px-4 py-3.5 text-slate-800">
+                    <div className="flex items-center gap-3 border-b border-slate-100 bg-transparent px-4 py-3.5 text-slate-800">
                         <span className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-visible">
                             <model-viewer
                                 className="servy-model"
@@ -350,7 +349,6 @@ export default function AIAssistant() {
                                 rotation-per-second="18deg"
                                 camera-orbit="0deg 75deg 110%"
                                 interaction-prompt="none"
-                                shadow-intensity="0.6"
                             />
                             <span className="servy-wave-badge"><ServyWaveHand /></span>
                         </span>
