@@ -7,20 +7,6 @@ import { API_URL } from "../../config/api";
 
 const SERVY_MODEL = "/krea-c9a8d63e-4657-4084-9516-62adce2235d7.glb";
 
-function ServyWaveHand() {
-    return (
-        <svg viewBox="0 0 32 36" className="servy-wave-hand" aria-hidden="true">
-            <path
-                d="M9.5 17V5.8a1.6 1.6 0 0 1 3.2 0V13 4.8a1.6 1.6 0 0 1 3.2 0V13 6.2a1.6 1.6 0 0 1 3.2 0v8.1V8.4a1.6 1.6 0 0 1 3.2 0v9.2l1.5 2a4.5 4.5 0 0 1 .9 2.7v2.1a7 7 0 0 1-7 7h-3.1a6.6 6.6 0 0 1-5.8-3.5l-4-7.2a1.7 1.7 0 0 1 2.9-1.8L9.5 23V17Z"
-                fill="#F4C9A8"
-                stroke="#80583F"
-                strokeWidth="1.35"
-                strokeLinejoin="round"
-            />
-        </svg>
-    );
-}
-
 let nextId = 1;
 
 // ---- answer rendering ----
@@ -328,7 +314,6 @@ export default function AIAssistant() {
                         camera-orbit="0deg 75deg 110%"
                         interaction-prompt="none"
                     />
-                    <span className="servy-wave-badge"><ServyWaveHand /></span>
                 </button>
             )}
 
@@ -340,9 +325,9 @@ export default function AIAssistant() {
                 >
                     {/* Header */}
                     <div className="flex items-center gap-3 border-b border-slate-100 bg-transparent px-4 py-3.5 text-slate-800">
-                        <span className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-visible">
+                        <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden">
                             <model-viewer
-                                className="servy-model"
+                                className="servy-model servy-model-header"
                                 src={SERVY_MODEL}
                                 alt="Servy, the OneServe AI Assistant"
                                 camera-orbit="0deg 75deg 42%"
