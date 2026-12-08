@@ -302,7 +302,7 @@ export default function AIAssistant() {
                     type="button"
                     onClick={() => setOpen(true)}
                     aria-label="Open OneServe Assistant"
-                    className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#106A2E] to-[#0E3B22] text-white shadow-xl shadow-emerald-900/30 transition active:scale-95"
+                    className="fixed bottom-24 right-4 z-40 flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-[#106A2E] to-[#0E3B22] text-white shadow-xl shadow-emerald-900/30 transition active:scale-95"
                 >
                     <model-viewer
                         src={SERVY_MODEL}
@@ -313,8 +313,9 @@ export default function AIAssistant() {
                         camera-orbit="0deg 75deg 110%"
                         interaction-prompt="none"
                         shadow-intensity="0.6"
-                        style={{ width: 86, height: 86 }}
+                        style={{ width: 96, height: 96 }}
                     />
+                    <span className="servy-wave-badge" aria-hidden="true">👋</span>
                 </button>
             )}
 
@@ -326,7 +327,7 @@ export default function AIAssistant() {
                 >
                     {/* Header */}
                     <div className="flex items-center gap-3 bg-gradient-to-br from-[#106A2E] to-[#0E3B22] px-4 py-3.5 text-white">
-                        <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/15">
+                        <span className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/15">
                             <model-viewer
                                 src={SERVY_MODEL}
                                 alt="Servy, the OneServe AI Assistant"
@@ -335,8 +336,9 @@ export default function AIAssistant() {
                                 camera-orbit="0deg 75deg 110%"
                                 interaction-prompt="none"
                                 shadow-intensity="0.6"
-                                style={{ width: 74, height: 74 }}
+                                style={{ width: 96, height: 96 }}
                             />
+                            <span className="servy-wave-badge" aria-hidden="true">👋</span>
                         </span>
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold">
