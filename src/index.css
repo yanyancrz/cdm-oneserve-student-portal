@@ -31,6 +31,8 @@
 
 .servy-wave-hand { display: block; width: 100%; height: 100%; overflow: visible; }
 .servy-model { background: transparent; --poster-color: transparent; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 16%)); }
+.servy-launcher-button { width: clamp(288px, 24vw, 384px); height: clamp(288px, 24vw, 384px); padding: 0; border: 0; box-shadow: none; }
+.servy-model-launcher { width: 100%; height: 100%; }
 
 @keyframes servy-wave {
     0%, 100% { transform: rotate(0deg); }
@@ -40,4 +42,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .servy-wave-badge { animation: none; }
+}
+
+@media (max-width: 640px) {
+    .servy-launcher-button { width: 120px; height: 120px; }
 }

@@ -316,10 +316,10 @@ export default function AIAssistant() {
                     type="button"
                     onClick={() => setOpen(true)}
                     aria-label="Open OneServe Assistant"
-                    className="fixed bottom-24 right-4 z-40 flex h-24 w-24 items-center justify-center rounded-full bg-transparent text-white transition active:scale-95"
+                    className="servy-launcher-button fixed bottom-6 right-4 z-40 flex items-center justify-center bg-transparent transition active:scale-95"
                 >
                     <model-viewer
-                        className="servy-model"
+                        className="servy-model servy-model-launcher"
                         src={SERVY_MODEL}
                         alt=""
                         aria-hidden="true"
@@ -328,7 +328,6 @@ export default function AIAssistant() {
                         camera-orbit="0deg 75deg 110%"
                         interaction-prompt="none"
                         shadow-intensity="0.6"
-                        style={{ width: 96, height: 96 }}
                     />
                     <span className="servy-wave-badge"><ServyWaveHand /></span>
                 </button>
@@ -341,7 +340,7 @@ export default function AIAssistant() {
                     className="fixed inset-x-4 bottom-24 top-24 z-40 mx-auto flex w-auto max-w-md flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
                 >
                     {/* Header */}
-                    <div className="flex items-center gap-3 bg-gradient-to-br from-[#106A2E] to-[#0E3B22] px-4 py-3.5 text-white">
+                    <div className="flex items-center gap-3 border-b border-slate-100 bg-white px-4 py-3.5 text-slate-800">
                         <span className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-visible">
                             <model-viewer
                                 className="servy-model"
@@ -352,15 +351,14 @@ export default function AIAssistant() {
                                 camera-orbit="0deg 75deg 110%"
                                 interaction-prompt="none"
                                 shadow-intensity="0.6"
-                                style={{ width: 96, height: 96 }}
                             />
                             <span className="servy-wave-badge"><ServyWaveHand /></span>
                         </span>
                         <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold">
+                            <p className="truncate text-sm font-semibold text-[#0E3B22]">
                                 Servy
                             </p>
-                            <p className="truncate text-[11px] text-white/70">
+                            <p className="truncate text-[11px] text-slate-500">
                                 OneServe AI Assistant
                             </p>
                         </div>
@@ -368,7 +366,7 @@ export default function AIAssistant() {
                             type="button"
                             onClick={() => setOpen(false)}
                             aria-label="Close assistant"
-                            className="rounded-lg p-1.5 text-white/80 transition hover:bg-white/10"
+                            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100"
                         >
                             <X size={18} />
                         </button>
