@@ -316,7 +316,7 @@ export default function AIAssistant() {
                     type="button"
                     onClick={() => setOpen(true)}
                     aria-label="Open OneServe Assistant"
-                    className="servy-launcher-button fixed bottom-6 right-4 z-40 flex items-center justify-center bg-transparent transition active:scale-95"
+                    className="servy-launcher-button fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-40 flex items-center justify-center bg-transparent transition active:scale-95 md:bottom-6"
                 >
                     <model-viewer
                         className="servy-model servy-model-launcher"
@@ -345,12 +345,10 @@ export default function AIAssistant() {
                                 className="servy-model"
                                 src={SERVY_MODEL}
                                 alt="Servy, the OneServe AI Assistant"
-                                auto-rotate
-                                rotation-per-second="18deg"
-                                camera-orbit="0deg 75deg 110%"
+                                camera-orbit="0deg 75deg 42%"
+                                camera-target="0m 0.2m 0m"
                                 interaction-prompt="none"
                             />
-                            <span className="servy-wave-badge"><ServyWaveHand /></span>
                         </span>
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold text-[#0E3B22]">
