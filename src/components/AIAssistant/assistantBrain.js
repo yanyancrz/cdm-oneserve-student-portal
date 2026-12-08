@@ -365,6 +365,25 @@ export function answerAssistant(rawText) {
         };
     }
 
+    // ---- install and login help (available before a session exists) ----
+    if (
+        has(text, "install", "installation", "add to home", "home screen", "pwa", "apk")
+    ) {
+        return {
+            text: "To install OneServe, open the official app link in your browser and let it finish loading. On iPhone or iPad, use Safari > Share > Add to Home Screen. On Android, use Chrome > menu > Install app or Add to Home screen. Then open the OneServe icon and sign in.",
+            links: [],
+        };
+    }
+
+    if (
+        has(text, "forgot password", "reset password", "can't log in", "cannot log in", "credentials", "login help")
+    ) {
+        return {
+            text: "If you just registered, check your email inbox and Spam/Junk folder for your login credentials. If you still cannot sign in, contact the CDM OneServe administrator through your campus channels. Do not share your password in chat.",
+            links: [],
+        };
+    }
+
     // ---- account: login / security / password ----
     if (
         has(

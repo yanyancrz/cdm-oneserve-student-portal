@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MapPin, SendHorizontal, Sparkles, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import { MapPin, SendHorizontal, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import "@google/model-viewer";
 import { ASSISTANT_SUGGESTIONS, answerAssistant, isLocationQuestion } from "./assistantBrain";
 import { API_URL } from "../../config/api";
+
+const SERVY_MODEL = "/krea-c9a8d63e-4657-4084-9516-62adce2235d7.glb";
 
 let nextId = 1;
 
@@ -299,9 +302,19 @@ export default function AIAssistant() {
                     type="button"
                     onClick={() => setOpen(true)}
                     aria-label="Open OneServe Assistant"
-                    className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#106A2E] to-[#0E3B22] text-white shadow-xl shadow-emerald-900/30 transition active:scale-95"
+                    className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#106A2E] to-[#0E3B22] text-white shadow-xl shadow-emerald-900/30 transition active:scale-95"
                 >
-                    <Sparkles size={24} aria-hidden="true" />
+                    <model-viewer
+                        src={SERVY_MODEL}
+                        alt=""
+                        aria-hidden="true"
+                        auto-rotate
+                        rotation-per-second="18deg"
+                        camera-orbit="0deg 75deg 110%"
+                        interaction-prompt="none"
+                        shadow-intensity="0.6"
+                        style={{ width: 86, height: 86 }}
+                    />
                 </button>
             )}
 
@@ -313,15 +326,24 @@ export default function AIAssistant() {
                 >
                     {/* Header */}
                     <div className="flex items-center gap-3 bg-gradient-to-br from-[#106A2E] to-[#0E3B22] px-4 py-3.5 text-white">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
-                            <Sparkles size={18} aria-hidden="true" />
+                        <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/15">
+                            <model-viewer
+                                src={SERVY_MODEL}
+                                alt="Servy, the OneServe AI Assistant"
+                                auto-rotate
+                                rotation-per-second="18deg"
+                                camera-orbit="0deg 75deg 110%"
+                                interaction-prompt="none"
+                                shadow-intensity="0.6"
+                                style={{ width: 74, height: 74 }}
+                            />
                         </span>
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold">
-                                OneServe Assistant
+                                Servy
                             </p>
                             <p className="truncate text-[11px] text-white/70">
-                                Instant answers about campus services
+                                OneServe AI Assistant
                             </p>
                         </div>
                         <button
