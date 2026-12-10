@@ -1,7 +1,6 @@
 import { Navigate, Route } from "react-router-dom";
 import { Monitor } from "lucide-react";
 
-import PWAInstallGuard from "./../components/PWAInstallGuard/PWAInstallGuard";
 import DeviceRestriction from "./../components/DeviceRestriction/DeviceRestriction";
 
 import LfLayout from "./user/LfLayout";
@@ -85,13 +84,11 @@ export const lostFoundUserRoutes = (
 export const lostFoundAdminRoutes = (
     <Route
         element={
-            <PWAInstallGuard>
-                <DeviceRestriction type="desktop">
-                    <LfAdminGate>
-                        <LfAdminLayout />
-                    </LfAdminGate>
-                </DeviceRestriction>
-            </PWAInstallGuard>
+            <DeviceRestriction type="desktop">
+                <LfAdminGate>
+                    <LfAdminLayout />
+                </LfAdminGate>
+            </DeviceRestriction>
         }
     >
         <Route path="/lost-found/admin" element={<LfAdminOverviewPage />} />

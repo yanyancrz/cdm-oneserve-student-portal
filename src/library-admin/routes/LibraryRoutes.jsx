@@ -1,6 +1,5 @@
 import { Route } from "react-router-dom";
 
-import PWAInstallGuard from "../../components/PWAInstallGuard/PWAInstallGuard";
 import DeviceRestriction from "../../components/DeviceRestriction/DeviceRestriction";
 
 import { LibraryProvider } from "../context/LibraryContext";
@@ -30,7 +29,7 @@ const placeholder = (title, description) => (
 // Drop this inside <Routes> in App.jsx:  {libraryRoutes}
 //
 // Order of protection (outside -> inside):
-//   PWA install guard -> desktop-only -> LibraryProvider (calls /me)
+//   desktop-only -> LibraryProvider (calls /me)
 //   -> LibraryAccessGate (must be an active Library Head / Staff)
 //   -> LibraryLayout -> page (-> RequirePermission for Head-only pages)
 //
@@ -38,13 +37,11 @@ const placeholder = (title, description) => (
 export const libraryRoutes = (
     <Route
         element={
-            <PWAInstallGuard>
-                <DeviceRestriction type="desktop">
-                    <LibraryProvider>
-                        <LibraryAccessGate />
-                    </LibraryProvider>
-                </DeviceRestriction>
-            </PWAInstallGuard>
+            <DeviceRestriction type="desktop">
+                <LibraryProvider>
+                    <LibraryAccessGate />
+                </LibraryProvider>
+            </DeviceRestriction>
         }
     >
         <Route element={<LibraryLayout />}>

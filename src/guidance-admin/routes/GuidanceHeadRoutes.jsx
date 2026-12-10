@@ -1,6 +1,5 @@
 import { Route } from "react-router-dom";
 
-import PWAInstallGuard from "../../components/PWAInstallGuard/PWAInstallGuard";
 import DeviceRestriction from "../../components/DeviceRestriction/DeviceRestriction";
 
 import { GuidanceHeadProvider } from "../context/GuidanceHeadContext";
@@ -22,7 +21,7 @@ import { GUIDANCE_HEAD_BASE } from "../config/navigation";
 // Drop this inside <Routes> in App.jsx:  {guidanceHeadRoutes}
 //
 // Order of protection (outside -> inside):
-//   PWA install guard -> desktop-only -> GuidanceHeadProvider (calls /me)
+//   desktop-only -> GuidanceHeadProvider (calls /me)
 //   -> GuidanceHeadGate (must be an active Guidance Head) -> GuidanceHeadLayout
 //   -> page (-> RequireGuidancePermission for permission-gated pages)
 //
@@ -31,13 +30,11 @@ import { GUIDANCE_HEAD_BASE } from "../config/navigation";
 export const guidanceHeadRoutes = (
     <Route
         element={
-            <PWAInstallGuard>
-                <DeviceRestriction type="desktop">
-                    <GuidanceHeadProvider>
-                        <GuidanceHeadGate />
-                    </GuidanceHeadProvider>
-                </DeviceRestriction>
-            </PWAInstallGuard>
+            <DeviceRestriction type="desktop">
+                <GuidanceHeadProvider>
+                    <GuidanceHeadGate />
+                </GuidanceHeadProvider>
+            </DeviceRestriction>
         }
     >
         <Route element={<GuidanceHeadLayout />}>
