@@ -1,13 +1,19 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { API_BASE, authHeaders, formatDate, outlineButton } from "./userAdminUtils";
 
 export default function UserSupportingDocument({ userId }) {
     const [document, setDocument] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [preview, setPreview] = useState(null);
-    const [opening, setOpening] = useState(false);
+    const [previewUrl, setPreviewUrl] = useState("");
+    const [previewLoading, setPreviewLoading] = useState(false);
+    const [previewError, setPreviewError] = useState("");
+    const [fullScreen, setFullScreen] = useState(false);
+    const requestRef = useRef(null);
+    const objectUrlRef = useRef("");
     const endpoint = `${API_BASE}/${userId}/supporting-document`;
+    const isImage = document?.contentType?.startsWith("image/");
+    const isPdf = document?.contentType === "application/pdf";
 
     useEffect(() => {
         const controller = new AbortController();
@@ -23,47 +29,155 @@ export default function UserSupportingDocument({ userId }) {
         return () => controller.abort();
     }, [endpoint]);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        let objectUrl;
-        if (opening) {
-            fetch(`${endpoint}/content`, { headers: authHeaders(), signal: controller.signal })
-                .then(async (response) => {
-                    if (!response.ok) throw new Error("Unable to open supporting document. Please try again.");
-                    return response.blob();
-                })
-                .then((blob) => {
-                    if (controller.signal.aborted) return;
-                    objectUrl = URL.createObjectURL(blob);
-                    setPreview(objectUrl);
-                })
-                .catch((err) => { if (!controller.signal.aborted) { setError(err.message); setOpening(false); } });
+    const loadPreview = useCallback(async (openAfterLoad = false) => {
+        if (previewUrl || requestRef.current) {
+            if (openAfterLoad && previewUrl) setFullScreen(true);
+            return;
         }
-        return () => {
-            controller.abort();
-            if (objectUrl) URL.revokeObjectURL(objectUrl);
+
+        const controller = new AbortController();
+        requestRef.current = controller;
+        setPreviewLoading(true);
+        setPreviewError("");
+
+        try {
+            const response = await fetch(`${endpoint}/content`, {
+                headers: authHeaders(),
+                signal: controller.signal,
+            });
+            if (!response.ok) throw new Error("Unable to open supporting document. Please try again.");
+
+            const blob = await response.blob();
+            if (controller.signal.aborted) return;
+
+            const objectUrl = URL.createObjectURL(blob);
+            objectUrlRef.current = objectUrl;
+            setPreviewUrl(objectUrl);
+            if (openAfterLoad) setFullScreen(true);
+        } catch (err) {
+            if (!controller.signal.aborted) setPreviewError(err.message);
+        } finally {
+            if (requestRef.current === controller) requestRef.current = null;
+            if (!controller.signal.aborted) setPreviewLoading(false);
+        }
+    }, [endpoint, previewUrl]);
+
+    useEffect(() => {
+        if (isImage) loadPreview();
+    }, [isImage, loadPreview]);
+
+    useEffect(() => () => {
+        requestRef.current?.abort();
+        if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+    }, []);
+
+    useEffect(() => {
+        if (!fullScreen) return undefined;
+        const onKeyDown = (event) => {
+            if (event.key === "Escape") setFullScreen(false);
         };
-    }, [endpoint, opening]);
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [fullScreen]);
 
     return (
-        <section className="mt-4 rounded-xl border border-gray-200 p-3" aria-label="Supporting document">
-            <h3 className="text-sm font-semibold text-gray-700">Supporting document</h3>
-            {loading ? <p className="mt-2 text-xs text-gray-500">Loading document...</p>
-                : !document && !error ? <p className="mt-2 text-xs text-gray-500">No supporting document uploaded.</p>
-                : document && <>
-                    <p className="mt-2 break-all text-sm text-gray-700">{document.fileName}</p>
-                    <p className="mt-1 text-xs text-gray-500">Uploaded {formatDate(document.uploadedAtUtc)} · {(document.size / 1024 / 1024).toFixed(2)} MB</p>
-                    {!preview && <button type="button" disabled={opening} className={`${outlineButton} mt-3`} onClick={() => { setError(""); setOpening(true); }}>
-                        {opening ? "Opening..." : "View document"}
-                    </button>}
-                    {preview && <div className="mt-3 space-y-3">
-                        {document.contentType === "application/pdf"
-                            ? <iframe title="Supporting document preview" src={preview} className="h-96 w-full rounded-lg border border-gray-200" />
-                            : <img src={preview} alt="Uploaded supporting document" className="max-h-96 w-full rounded-lg object-contain" />}
-                        <a href={preview} download={document.fileName} className="inline-block text-xs font-semibold text-[#0E3B22] underline">Download document</a>
-                    </div>}
-                </>}
-            {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
-        </section>
+        <>
+            <section className="mt-4 rounded-xl border border-gray-200 p-3" aria-label="Supporting document">
+                <h3 className="text-sm font-semibold text-gray-700">Supporting document</h3>
+                {loading ? <p className="mt-2 text-xs text-gray-500">Loading document details...</p>
+                    : !document && !error ? <p className="mt-2 text-xs text-gray-500">No supporting document uploaded.</p>
+                    : document && <>
+                        <p className="mt-2 break-all text-sm text-gray-700">{document.fileName}</p>
+                        <p className="mt-1 text-xs text-gray-500">
+                            Uploaded {formatDate(document.uploadedAtUtc)} · {(document.size / 1024 / 1024).toFixed(2)} MB
+                        </p>
+
+                        {isImage && (
+                            <div className="mt-3">
+                                {previewUrl ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => setFullScreen(true)}
+                                        aria-label="Open supporting document image full screen"
+                                        className="group block overflow-hidden rounded-lg border border-gray-200 bg-gray-50 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#106A2E]"
+                                    >
+                                        <img
+                                            src={previewUrl}
+                                            alt="Preview of uploaded supporting document. Click to view full screen."
+                                            className="h-28 w-44 object-contain transition group-hover:scale-[1.03]"
+                                        />
+                                        <span className="block border-t border-gray-200 px-2 py-1.5 text-[11px] font-medium text-gray-600">
+                                            Click photo to view full screen
+                                        </span>
+                                    </button>
+                                ) : (
+                                    <div className="flex h-28 w-44 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 px-3 text-center">
+                                        <span className="text-xs text-gray-500" role={previewError ? "alert" : "status"}>
+                                            {previewLoading ? "Loading photo preview…" : previewError || "Preparing photo preview…"}
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {isPdf && (
+                            <button
+                                type="button"
+                                disabled={previewLoading}
+                                className={`${outlineButton} mt-3`}
+                                onClick={() => loadPreview(true)}
+                            >
+                                {previewLoading ? "Loading PDF…" : previewUrl ? "Open PDF preview" : "Preview PDF"}
+                            </button>
+                        )}
+
+                        {!isImage && !isPdf && (
+                            <p className="mt-2 text-xs text-gray-500">Preview is not available for this file type.</p>
+                        )}
+                        {previewError && isImage && (
+                            <button type="button" onClick={() => loadPreview()} className="mt-2 text-xs font-semibold text-[#0E3B22] underline">
+                                Could not load preview. Retry
+                            </button>
+                        )}
+                        {previewUrl && (
+                            <a href={previewUrl} download={document.fileName} className="mt-2 inline-block text-xs font-semibold text-[#0E3B22] underline">
+                                Download document
+                            </a>
+                        )}
+                    </>}
+                {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
+            </section>
+
+            {fullScreen && previewUrl && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={`Supporting document preview: ${document?.fileName || "document"}`}
+                    className="fixed inset-0 z-[100] flex flex-col bg-black/95 p-3 sm:p-5"
+                >
+                    <div className="flex min-h-12 items-center justify-between gap-3 text-white">
+                        <p className="min-w-0 truncate text-sm font-medium">{document?.fileName}</p>
+                        <div className="flex shrink-0 items-center gap-3">
+                            <a href={previewUrl} download={document?.fileName} className="text-xs font-semibold underline underline-offset-2">
+                                Download
+                            </a>
+                            <button
+                                type="button"
+                                onClick={() => setFullScreen(false)}
+                                aria-label="Close full screen preview"
+                                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-2xl text-white hover:bg-white/25"
+                            >
+                                ×
+                            </button>
+                        </div>
+                    </div>
+                    {isPdf ? (
+                        <iframe title={`PDF preview: ${document?.fileName}`} src={previewUrl} className="mt-2 min-h-0 flex-1 rounded-lg bg-white" />
+                    ) : (
+                        <img src={previewUrl} alt={`Full-screen view of ${document?.fileName}`} className="min-h-0 flex-1 object-contain" />
+                    )}
+                </div>
+            )}
+        </>
     );
 }
