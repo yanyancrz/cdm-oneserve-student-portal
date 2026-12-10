@@ -6,6 +6,7 @@ export default function UserSupportingDocument({ userId }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [previewUrl, setPreviewUrl] = useState("");
+    const [originalUrl, setOriginalUrl] = useState("");
     const [previewLoading, setPreviewLoading] = useState(false);
     const [previewError, setPreviewError] = useState("");
     const [fullScreen, setFullScreen] = useState(false);
@@ -29,7 +30,7 @@ export default function UserSupportingDocument({ userId }) {
         return () => controller.abort();
     }, [endpoint]);
 
-    const loadPreview = useCallback(async (openAfterLoad = false) => {
+    const loadPreview = useCallback(async (openAfterLoad = false, thumbnail = false) => {
         if (previewUrl || requestRef.current) {
             if (openAfterLoad && previewUrl) setFullScreen(true);
             return;
@@ -41,7 +42,7 @@ export default function UserSupportingDocument({ userId }) {
         setPreviewError("");
 
         try {
-            const response = await fetch(`${endpoint}/content`, {
+            const response = await fetch(`${endpoint}/${thumbnail ? "thumbnail" : "content"}`, {
                 headers: authHeaders(),
                 signal: controller.signal,
             });
@@ -63,12 +64,33 @@ export default function UserSupportingDocument({ userId }) {
     }, [endpoint, previewUrl]);
 
     useEffect(() => {
-        if (isImage) loadPreview();
+        if (isImage) loadPreview(false, true);
     }, [isImage, loadPreview]);
+
+    const openImage = useCallback(async () => {
+        if (originalUrl) {
+            setFullScreen(true);
+            return;
+        }
+        setPreviewLoading(true);
+        setPreviewError("");
+        try {
+            const response = await fetch(`${endpoint}/content`, { headers: authHeaders() });
+            if (!response.ok) throw new Error("Unable to open supporting document. Please try again.");
+            const url = URL.createObjectURL(await response.blob());
+            objectUrlRef.current = [objectUrlRef.current, url].filter(Boolean).join("|");
+            setOriginalUrl(url);
+            setFullScreen(true);
+        } catch (err) {
+            setPreviewError(err.message);
+        } finally {
+            setPreviewLoading(false);
+        }
+    }, [endpoint, originalUrl]);
 
     useEffect(() => () => {
         requestRef.current?.abort();
-        if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+        if (objectUrlRef.current) objectUrlRef.current.split("|").forEach(URL.revokeObjectURL);
     }, []);
 
     useEffect(() => {
@@ -97,7 +119,8 @@ export default function UserSupportingDocument({ userId }) {
                                 {previewUrl ? (
                                     <button
                                         type="button"
-                                        onClick={() => setFullScreen(true)}
+                                        onClick={openImage}
+                                        disabled={previewLoading}
                                         aria-label="Open supporting document image full screen"
                                         className="group block overflow-hidden rounded-lg border border-gray-200 bg-gray-50 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#106A2E]"
                                     >
@@ -107,7 +130,7 @@ export default function UserSupportingDocument({ userId }) {
                                             className="h-28 w-44 object-contain transition group-hover:scale-[1.03]"
                                         />
                                         <span className="block border-t border-gray-200 px-2 py-1.5 text-[11px] font-medium text-gray-600">
-                                            Click photo to view full screen
+                                            {previewLoading ? "Opening full photo…" : "Click photo to view full screen"}
                                         </span>
                                     </button>
                                 ) : (
@@ -139,8 +162,8 @@ export default function UserSupportingDocument({ userId }) {
                                 Could not load preview. Retry
                             </button>
                         )}
-                        {previewUrl && (
-                            <a href={previewUrl} download={document.fileName} className="mt-2 inline-block text-xs font-semibold text-[#0E3B22] underline">
+                        {(isImage ? originalUrl : previewUrl) && (
+                            <a href={isImage ? originalUrl : previewUrl} download={document.fileName} className="mt-2 inline-block text-xs font-semibold text-[#0E3B22] underline">
                                 Download document
                             </a>
                         )}
@@ -158,7 +181,7 @@ export default function UserSupportingDocument({ userId }) {
                     <div className="flex min-h-12 items-center justify-between gap-3 text-white">
                         <p className="min-w-0 truncate text-sm font-medium">{document?.fileName}</p>
                         <div className="flex shrink-0 items-center gap-3">
-                            <a href={previewUrl} download={document?.fileName} className="text-xs font-semibold underline underline-offset-2">
+                            <a href={isImage ? (originalUrl || previewUrl) : previewUrl} download={document?.fileName} className="text-xs font-semibold underline underline-offset-2">
                                 Download
                             </a>
                             <button
@@ -174,7 +197,7 @@ export default function UserSupportingDocument({ userId }) {
                     {isPdf ? (
                         <iframe title={`PDF preview: ${document?.fileName}`} src={previewUrl} className="mt-2 min-h-0 flex-1 rounded-lg bg-white" />
                     ) : (
-                        <img src={previewUrl} alt={`Full-screen view of ${document?.fileName}`} className="min-h-0 flex-1 object-contain" />
+                        <img src={originalUrl || previewUrl} alt={`Full-screen view of ${document?.fileName}`} className="min-h-0 flex-1 object-contain" />
                     )}
                 </div>
             )}
