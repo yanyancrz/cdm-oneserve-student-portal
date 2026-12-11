@@ -351,7 +351,7 @@ export default function AIAssistant() {
                     type="button"
                     onClick={() => setOpen(true)}
                     aria-label="Open OneServe Assistant"
-                    className="servy-launcher-button fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-40 flex items-center justify-center bg-transparent transition active:scale-95 md:bottom-6"
+                    className="servy-launcher-button fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-2 z-40 flex items-center justify-center bg-transparent transition active:scale-95 md:bottom-6"
                 >
                     {showServyBubble && (
                         <span
