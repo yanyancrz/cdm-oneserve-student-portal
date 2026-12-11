@@ -219,9 +219,13 @@ export default function AIAssistant() {
             model.play({ repetitions: 1 });
         };
 
+        if (model.loaded) waveAndGreet();
+        else model.addEventListener("load", waveAndGreet, { once: true });
+
         const intervalId = window.setInterval(waveAndGreet, 30000);
         return () => {
             window.clearInterval(intervalId);
+            model.removeEventListener("load", waveAndGreet);
             model.removeEventListener("finished", handleWaveFinished);
             setShowServyBubble(false);
         };
