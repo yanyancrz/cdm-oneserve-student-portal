@@ -11,6 +11,7 @@ const input =
 const label = "mb-1.5 block text-xs font-medium text-gray-500";
 
 const SYMBOLS = "!@#$%^&*()-_=+[]{};:,.?";
+const COUNSELOR_TITLES = ["Registered Guidance Counselor", "Guidance Associate", "Guidance Staff"];
 
 const passwordRules = (pw, idNumber = "", email = "") => {
     const emailName = email.split("@")[0].trim().toLowerCase();
@@ -112,8 +113,7 @@ export default function CounselorFormModal({ counselor, onClose, onSaved }) {
     const [idNumber, setIdNumber] = useState(counselor?.idNumber || "");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
-    // Title and room are fixed by the backend ("Registered Guidance Counselor" /
-    // "Guidance and Counseling Center"), so they are shown read-only here.
+    const [title, setTitle] = useState(counselor?.title || COUNSELOR_TITLES[0]);
     const [department, setDepartment] = useState(counselor?.department || "");
     const [photo, setPhoto] = useState(null);
     const [photoPreview, setPhotoPreview] = useState(
@@ -157,6 +157,7 @@ export default function CounselorFormModal({ counselor, onClose, onSaved }) {
         const payload = {
             fullName: fullName.trim(),
             email: email.trim(),
+            title,
             department: department.trim() || null,
             phone: phone.trim() || null,
             bio: bio.trim() || null,
@@ -383,13 +384,14 @@ export default function CounselorFormModal({ counselor, onClose, onSaved }) {
                         <label className={label} htmlFor="c-title">
                             Title
                         </label>
-                        <input
+                        <select
                             id="c-title"
-                            className={`${input} cursor-not-allowed bg-gray-50 text-gray-500`}
-                            value="Registered Guidance Counselor"
-                            readOnly
-                            tabIndex={-1}
-                        />
+                            className={input}
+                            value={title}
+                            onChange={(e) => setTitle(e.target.value)}
+                        >
+                            {COUNSELOR_TITLES.map((option) => <option key={option} value={option}>{option}</option>)}
+                        </select>
                     </Field>
 
                     <Field>

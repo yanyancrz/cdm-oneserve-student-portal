@@ -5,7 +5,7 @@ import "@google/model-viewer";
 import { ASSISTANT_SUGGESTIONS, answerAssistant, isLocationQuestion } from "./assistantBrain";
 import { API_URL } from "../../config/api";
 
-const SERVY_MODEL = "/krea-c9a8d63e-4657-4084-9516-62adce2235d7.glb";
+const SERVY_MODEL = "/Servy-wave-wink-fixed.glb";
 
 let nextId = 1;
 
@@ -189,9 +189,43 @@ export default function AIAssistant() {
     const [input, setInput] = useState("");
     const [typing, setTyping] = useState(false);
     const [votes, setVotes] = useState({});
+    const [showServyBubble, setShowServyBubble] = useState(false);
 
     const listRef = useRef(null);
     const abortRef = useRef(null);
+    const servyModelRef = useRef(null);
+
+    useEffect(() => {
+        if (open) {
+            setShowServyBubble(false);
+            return undefined;
+        }
+
+        const model = servyModelRef.current;
+        if (!model) return undefined;
+
+        const handleWaveFinished = () => {
+            model.pause();
+            model.currentTime = 0;
+            setShowServyBubble(false);
+        };
+        model.addEventListener("finished", handleWaveFinished);
+
+        const waveAndGreet = () => {
+            if (!model.availableAnimations?.includes("WaveAndWink")) return;
+
+            setShowServyBubble(true);
+            model.animationName = "WaveAndWink";
+            model.play({ repetitions: 1 });
+        };
+
+        const intervalId = window.setInterval(waveAndGreet, 30000);
+        return () => {
+            window.clearInterval(intervalId);
+            model.removeEventListener("finished", handleWaveFinished);
+            setShowServyBubble(false);
+        };
+    }, [open]);
 
     useEffect(() => {
         listRef.current?.scrollTo({
@@ -304,13 +338,20 @@ export default function AIAssistant() {
                     aria-label="Open OneServe Assistant"
                     className="servy-launcher-button fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-40 flex items-center justify-center bg-transparent transition active:scale-95 md:bottom-6"
                 >
+                    {showServyBubble && (
+                        <span
+                            role="status"
+                            className="absolute bottom-[78%] right-2 z-10 whitespace-nowrap rounded-2xl border border-emerald-100 bg-white px-4 py-2 text-sm font-semibold text-[#0E3B22] shadow-lg"
+                        >
+                            Hi, need assistance
+                        </span>
+                    )}
                     <model-viewer
+                        ref={servyModelRef}
                         className="servy-model servy-model-launcher"
                         src={SERVY_MODEL}
                         alt=""
                         aria-hidden="true"
-                        auto-rotate
-                        rotation-per-second="18deg"
                         camera-orbit="0deg 75deg 110%"
                         interaction-prompt="none"
                     />
