@@ -227,7 +227,7 @@ export default function AIAssistant() {
             started = true;
             waveAndWink();
             setShowServyBubble(true);
-            bubbleTimeoutId = window.setTimeout(() => setShowServyBubble(false), 300000);
+            bubbleTimeoutId = window.setTimeout(() => setShowServyBubble(false), 30000);
             waveIntervalId = window.setInterval(waveAndWink, 5000);
         };
 
