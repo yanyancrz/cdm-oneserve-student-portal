@@ -211,21 +211,32 @@ export default function AIAssistant() {
         };
         model.addEventListener("finished", handleWaveFinished);
 
-        const waveAndGreet = () => {
+        let waveIntervalId;
+        let bubbleTimeoutId;
+        let started = false;
+
+        const waveAndWink = () => {
             if (!model.availableAnimations?.includes("WaveAndWink")) return;
 
-            setShowServyBubble(true);
             model.animationName = "WaveAndWink";
             model.play({ repetitions: 1 });
         };
 
-        if (model.loaded) waveAndGreet();
-        else model.addEventListener("load", waveAndGreet, { once: true });
+        const startServy = () => {
+            if (started || !model.availableAnimations?.includes("WaveAndWink")) return;
+            started = true;
+            waveAndWink();
+            setShowServyBubble(true);
+            bubbleTimeoutId = window.setTimeout(() => setShowServyBubble(false), 300000);
+            waveIntervalId = window.setInterval(waveAndWink, 5000);
+        };
 
-        const intervalId = window.setInterval(waveAndGreet, 30000);
+        if (model.loaded) startServy();
+        else model.addEventListener("load", startServy, { once: true });
         return () => {
-            window.clearInterval(intervalId);
-            model.removeEventListener("load", waveAndGreet);
+            window.clearInterval(waveIntervalId);
+            window.clearTimeout(bubbleTimeoutId);
+            model.removeEventListener("load", startServy);
             model.removeEventListener("finished", handleWaveFinished);
             setShowServyBubble(false);
         };
@@ -340,14 +351,15 @@ export default function AIAssistant() {
                     type="button"
                     onClick={() => setOpen(true)}
                     aria-label="Open OneServe Assistant"
-                    className="servy-launcher-button fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-40 flex items-center justify-center bg-transparent transition active:scale-95 md:bottom-6"
+                    className="servy-launcher-button fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-8 z-40 flex items-center justify-center bg-transparent transition active:scale-95 md:bottom-6"
                 >
                     {showServyBubble && (
                         <span
                             role="status"
-                            className="absolute bottom-[78%] right-2 z-10 whitespace-nowrap rounded-2xl border border-emerald-100 bg-white px-4 py-2 text-sm font-semibold text-[#0E3B22] shadow-lg"
+                            className="absolute bottom-[78%] right-10 z-10 whitespace-nowrap rounded-2xl border border-emerald-100 bg-white px-4 py-2 text-sm font-semibold text-[#0E3B22] shadow-lg"
                         >
                             Hi, need assistance
+                            <span aria-hidden="true" className="absolute -bottom-1.5 right-5 size-3 rotate-45 border-b border-r border-emerald-100 bg-white" />
                         </span>
                     )}
                     <model-viewer
