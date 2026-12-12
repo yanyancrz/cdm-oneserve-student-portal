@@ -16,9 +16,8 @@ import ForgotPassword from "./pages/Auth/ForgotPassword";
 import ResetPassword from "./pages/Auth/ResetPassword";
 
 // ==========================================
-// PROMO / PWA INSTALL PAGES
+// PWA INSTALL PAGE
 // ==========================================
-import PromoHome from "./pages/PromoHome/PromoHome";
 import PWAInstall from "./pages/PWAInstall/PWAInstall";
 
 // ==========================================
@@ -123,9 +122,15 @@ function App() {
             <PushNotificationBanner />
 
             <Routes>
-                {/* ================= PROMO HOMEPAGE ================= */}
-                <Route path="/" element={<PromoHome />} />
-
+                {/* ================= AUTH / PUBLIC (PWA required) ================= */}
+                <Route
+                    path="/"
+                    element={
+                        <PWAInstallGuard>
+                            <Login />
+                        </PWAInstallGuard>
+                    }
+                />
                 {/* ================= PWA INSTALLATION GUARD ================= */}
                 <Route path="/pwa-install" element={<PWAInstall />} />
 
