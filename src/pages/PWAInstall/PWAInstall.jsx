@@ -10,13 +10,14 @@ import {
     installPWA,
     isPWAInstalled,
 } from "../../utils/pwa";
-import { ArrowRight, CheckCircle2, Phone, Share2, Apple } from "lucide-react";
+import { ArrowRight, CheckCircle2, Download, Share2, Apple } from "lucide-react";
 
 export default function PWAInstall() {
     const navigate = useNavigate();
 
-    const [installed, setInstalled] = useState(null);
-    const [checking, setChecking] = useState(true);
+    const PROMO_HOME = "https://portal.cdmconnect.online/";
+
+    const [installed, setInstalled] = useState(false);
     const [showSteps, setShowSteps] = useState(false);
     const [installing, setInstalling] = useState(false);
     const [promptResult, setPromptResult] = useState(null); // 'accepted' | 'dismissed' | null
@@ -29,7 +30,6 @@ export default function PWAInstall() {
 
         const check = () => {
             setInstalled(isPWAInstalled());
-            setChecking(false);
         };
 
         check();
@@ -68,33 +68,15 @@ export default function PWAInstall() {
         }
     };
 
-    useEffect(() => {
-        if (installed === true) {
-            const timer = setTimeout(() => {
-                navigate("/login", { replace: true });
-            }, 800);
-            return () => clearTimeout(timer);
-        }
-    }, [installed, navigate]);
-
-    if (checking) {
-        return (
-            <div className="min-h-dvh bg-[#F7F5EF] flex items-center justify-center">
-                <div className="text-center">
-                    <div className="mx-auto mb-3 h-8 w-8 rounded-full border-4 border-slate-200 border-t-[#106A2E] animate-spin" />
-                    <p className="text-sm text-slate-500">Preparing installation…</p>
-                </div>
-            </div>
-        );
-    }
-
     return (
         <div className="min-h-dvh bg-[#F7F5EF]">
             {/* Header */}
             <div className="px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-16">
                 <div className="max-w-2xl mx-auto">
-                    <button
-                        onClick={() => navigate("/")}
+                    <a
+                        href={PROMO_HOME}
+                        target="_blank"
+                        rel="noopener"
                         className="inline-flex items-center gap-2 text-sm font-medium text-[#106A2E] hover:text-[#0d5927] transition mb-8 sm:mb-12"
                     >
                         <svg
@@ -111,7 +93,7 @@ export default function PWAInstall() {
                             <path d="M19 12H5M12 19l-7-7 7-7" />
                         </svg>
                         Back to homepage
-                    </button>
+                    </a>
 
                     <div className="flex flex-col items-center justify-center text-center gap-5">
                         <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-[#106A2E] to-[#0E3B22] shadow-lg shadow-emerald-900/20">
@@ -158,7 +140,7 @@ export default function PWAInstall() {
                             </div>
                         )}
 
-                        {/* Install button — Android / Chrome / Edge (placed at the top) */}
+                        {/* Install button — Android / Chrome / Edge (placed at the top, shows immediately) */}
                         {!canPrompt && installed !== true ? (
                             // iOS Safari: no programmatic prompt, show instructions instead.
                             <div className="space-y-4">
@@ -208,7 +190,7 @@ export default function PWAInstall() {
                                         </>
                                     ) : (
                                         <>
-                                            <Phone size={20} />
+                                            <Download size={20} />
                                             Install PWA
                                         </>
                                     )}
