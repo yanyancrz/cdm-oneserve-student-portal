@@ -32,13 +32,14 @@
     .servy-launcher-button { right: 1.5rem; }
     .servy-launcher-button > [role="status"] {
         right: calc(100% + 0.75rem);
-        bottom: 50%;
+        bottom: 72%;
         max-width: 14rem;
         white-space: normal;
-        transform: translateY(50%);
+        transform: none;
     }
     .servy-launcher-button > [role="status"] > span {
-        right: 1.25rem;
+        right: -0.3rem;
+        bottom: 0.8rem;
         transform: rotate(45deg);
     }
 }
