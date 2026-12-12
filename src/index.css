@@ -21,9 +21,24 @@
 
 .servy-model { background: transparent !important; background-color: transparent !important; border: 0 !important; box-shadow: none !important; filter: none !important; --poster-color: transparent; }
 .servy-model-header { width: 48px; height: 48px; }
-.servy-launcher-button { width: clamp(140px, 14vw, 200px); height: clamp(140px, 14vw, 200px); padding: 0; border: 0; box-shadow: none; }
+.servy-launcher-button { width: clamp(112px, 10vw, 150px); height: clamp(112px, 10vw, 150px); padding: 0; border: 0; box-shadow: none; }
 .servy-model-launcher { width: 100%; height: 100%; }
 
 @media (max-width: 640px) {
-    .servy-launcher-button { width: 100px; height: 100px; }
+    .servy-launcher-button { width: 88px; height: 88px; }
+}
+
+@media (min-width: 768px) {
+    .servy-launcher-button { right: 1.5rem; }
+    .servy-launcher-button > [role="status"] {
+        right: calc(100% + 0.75rem);
+        bottom: 50%;
+        max-width: 14rem;
+        white-space: normal;
+        transform: translateY(50%);
+    }
+    .servy-launcher-button > [role="status"] > span {
+        right: 1.25rem;
+        transform: rotate(45deg);
+    }
 }
