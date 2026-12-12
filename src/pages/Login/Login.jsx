@@ -22,7 +22,7 @@ import { rememberSessionKey } from "../../session/deviceSession";
 import { GUIDANCE_HEAD_HOME_ROUTE } from "../../guidance-admin/utils/session";
 import { LOST_FOUND_ADMIN_HOME_ROUTE } from "../../lost-found/session";
 
-export default function Login({ adminOnly = false }) {
+export default function Login({ adminOnly = false, webMode = false }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
@@ -47,6 +47,8 @@ export default function Login({ adminOnly = false }) {
     const checkPWAAccess = () => {
         // The dedicated admin portal is intentionally available in a browser.
         if (adminOnly) return true;
+        // "Continue on Web" — browser login, no PWA installation required.
+        if (webMode) return true;
         // DEV MODE: allow testing directly from localhost/browser
         if (import.meta.env.DEV) {
             return true;
@@ -302,18 +304,15 @@ export default function Login({ adminOnly = false }) {
                 return;
             }
 
-            // ---------- STUDENT / FACULTY: mobile only ----------
+            // ---------- STUDENT / FACULTY: any device (mobile, tablet, desktop) ----------
+            // Production previously required a phone, but "Continue on Web" allows
+            // the student portal on any device. webMode / DEV bypass the phone-only rule.
             if (role === "student" || role === "faculty") {
-                // DEV MODE: allow testing on desktop. Production requires a phone.
-                if (!isMobile && !import.meta.env.DEV) {
+                // DEV MODE and web login: allow testing on any device.
+                if (!isMobile && !import.meta.env.DEV && !webMode) {
                     rejectLogin("Student and Faculty accounts can only be used on a mobile phone.");
                     return;
                 }
-
-                // if (!isMobile) {
-                //     rejectLogin("Student and Faculty accounts can only be used on a mobile phone.");
-                //     return;
-                // }
 
                 if (!user.isProfileComplete) {
                     toast.success("Login successful. Please complete your profile.");

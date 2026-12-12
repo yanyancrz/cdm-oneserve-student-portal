@@ -16,6 +16,12 @@ import ForgotPassword from "./pages/Auth/ForgotPassword";
 import ResetPassword from "./pages/Auth/ResetPassword";
 
 // ==========================================
+// PROMO / PWA INSTALL PAGES
+// ==========================================
+import PromoHome from "./pages/PromoHome/PromoHome";
+import PWAInstall from "./pages/PWAInstall/PWAInstall";
+
+// ==========================================
 // STUDENT / USER PAGES
 // ==========================================
 import Dashboard from "./pages/Dashboard/Dashboard";
@@ -117,15 +123,14 @@ function App() {
             <PushNotificationBanner />
 
             <Routes>
-                {/* ================= AUTH / PUBLIC (PWA required) ================= */}
-                <Route
-                    path="/"
-                    element={
-                        <PWAInstallGuard>
-                            <Login />
-                        </PWAInstallGuard>
-                    }
-                />
+                {/* ================= PROMO HOMEPAGE ================= */}
+                <Route path="/" element={<PromoHome />} />
+
+                {/* ================= PWA INSTALLATION GUARD ================= */}
+                <Route path="/pwa-install" element={<PWAInstall />} />
+
+                {/* ================= AUTH / PUBLIC (web login — no PWA required) ================= */}
+                <Route path="/login" element={<Login webMode />} />
                 <Route path="/admin/login" element={<Login adminOnly />} />
                 <Route
                     path="/register"
@@ -163,17 +168,16 @@ function App() {
                 {/* ================= LIBRARY QR SCANNER (no PWA restriction) ================= */}
                 <Route path="/library/scanner" element={<Scanner />} />
 
-                {/* ================= STUDENT / FACULTY PORTAL (PWA + mobile) ================= */}
+                {/* ================= STUDENT / FACULTY PORTAL (any device: mobile, tablet, desktop) ================= */}
+                {/* Works both as an installed PWA and straight from the browser ("Continue on Web"). */}
                 <Route
                     element={
-                        <PWAInstallGuard>
-                            <DeviceRestriction type="mobile">
-                                {/* Counselors never see the OneServe dashboard / modules */}
-                                <BlockRoles roles={["Counselor"]} redirectTo={GUIDANCE_COUNSELOR_HOME}>
-                                    <StudentLayout />
-                                </BlockRoles>
-                            </DeviceRestriction>
-                        </PWAInstallGuard>
+                        <BlockRoles
+                            roles={["Counselor"]}
+                            redirectTo={GUIDANCE_COUNSELOR_HOME}
+                        >
+                            <StudentLayout />
+                        </BlockRoles>
                     }
                 >
                     <Route path="/dashboard" element={<Dashboard />} />
