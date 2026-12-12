@@ -56,14 +56,13 @@ export default function PWAInstall() {
 
         const outcome = await installPWA();
 
+        setInstalling(false);
+
         if (outcome === "accepted") {
-            setPromptResult("accepted");
-            setTimeout(() => {
-                navigate("/login");
-            }, 1500);
+            alert("Check your Device Home — CDM OneServe is now installed.");
+            window.location.href = PROMO_HOME;
         } else {
             setPromptResult(outcome || null);
-            setInstalling(false);
         }
     };
 
