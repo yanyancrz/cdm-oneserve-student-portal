@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
+import androidInstall from "../../assets/images/install/android.png";
+import safariInstall from "../../assets/images/install/safari.jpg";
+
 import {
     captureInstallPrompt,
     hasInstallPrompt,
@@ -16,11 +20,11 @@ export default function PWAInstall() {
     const [showSteps, setShowSteps] = useState(false);
     const [installing, setInstalling] = useState(false);
     const [promptResult, setPromptResult] = useState(null); // 'accepted' | 'dismissed' | null
+    const [zoomed, setZoomed] = useState(null);
 
     const canPrompt = hasInstallPrompt();
 
     useEffect(() => {
-        // Capture the beforeinstallprompt event so we can trigger the install ourselves.
         const unsubscribe = captureInstallPrompt();
 
         const check = () => {
@@ -34,9 +38,16 @@ export default function PWAInstall() {
         mediaQuery.addEventListener("change", check);
         window.addEventListener("appinstalled", check);
 
+        // Escape closes the enlarged screenshot.
+        const onKeyDown = (e) => {
+            if (e.key === "Escape") setZoomed(null);
+        };
+        window.addEventListener("keydown", onKeyDown);
+
         return () => {
             mediaQuery.removeEventListener("change", check);
             window.removeEventListener("appinstalled", check);
+            window.removeEventListener("keydown", onKeyDown);
             unsubscribe();
         };
     }, []);
@@ -48,7 +59,6 @@ export default function PWAInstall() {
 
         if (outcome === "accepted") {
             setPromptResult("accepted");
-            // Give the install flow a moment, then send the user to login.
             setTimeout(() => {
                 navigate("/login");
             }, 1500);
@@ -58,7 +68,6 @@ export default function PWAInstall() {
         }
     };
 
-    // Already installed — send them straight to the app.
     useEffect(() => {
         if (installed === true) {
             const timer = setTimeout(() => {
@@ -135,7 +144,11 @@ export default function PWAInstall() {
             {/* Install card */}
             <div className="px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8 lg:pb-32">
                 <div className="max-w-xl mx-auto">
-                    <div className="relative z-10 rounded-3xl border border-slate-200 bg-white p-8 sm:p-12 text-center shadow-xl shadow-emerald-50/50">
+                    <div
+                        className={`relative z-10 rounded-3xl border border-slate-200 bg-white p-8 sm:p-12 text-center shadow-xl shadow-emerald-50/50 transition-[max-width] duration-300 ${
+                            showSteps ? "max-w-2xl" : "max-w-md"
+                        }`}
+                    >
 
                         {/* Already installed badge */}
                         {installed === true && (
@@ -166,7 +179,6 @@ export default function PWAInstall() {
                                 </p>
                             </div>
                         ) : (
-                            // Chrome / Edge: offer the one-tap install button first.
                             <>
                                 <button
                                     onClick={handleInstall}
@@ -211,7 +223,7 @@ export default function PWAInstall() {
                             </>
                         )}
 
-                        {/* Try these steps section (below the Install button) */}
+                        {/* How to Install button — opens the image gallery below */}
                         <button
                             type="button"
                             onClick={() => setShowSteps((v) => !v)}
@@ -222,7 +234,7 @@ export default function PWAInstall() {
                                     : "bg-[#106A2E] text-white shadow-lg shadow-emerald-900/20 hover:bg-[#0d5927]"
                             }`}
                         >
-                            {showSteps ? "Hide steps" : "Not installed yet? Try these steps"}
+                            {showSteps ? "Hide steps" : "How to Install"}
                             <svg
                                 width="16"
                                 height="16"
@@ -238,24 +250,31 @@ export default function PWAInstall() {
                             </svg>
                         </button>
 
+                        {/* Image-based step gallery (matches PWAInstallGuard design) */}
                         {showSteps && (
-                            <div
-                                className="mt-6 grid gap-4 text-left sm:grid-cols-2"
-                                role="region"
-                                aria-label="Install steps"
-                            >
+                            <div className="mt-5 grid grid-cols-1 gap-4 text-left sm:grid-cols-2">
                                 <InstallStep
-                                    platform="Android (Chrome / Edge)"
-                                    hint="Open the site in Chrome, tap the menu (⋮), then tap Install app."
-                                    icon={<Phone size={18} />}
+                                    image={androidInstall}
+                                    platform="Android"
+                                    hint="Chrome: tap the menu, then Install app"
+                                    orientation="portrait"
+                                    onZoom={setZoomed}
                                 />
                                 <InstallStep
-                                    platform="iPhone / iPad (Safari)"
-                                    hint="Tap Share (□↑), then Add to Home Screen."
-                                    icon={<Share2 size={18} />}
+                                    image={safariInstall}
+                                    platform="iPhone / iPad"
+                                    hint="Safari: tap Share, then Add to Home Screen"
+                                    orientation="portrait"
+                                    onZoom={setZoomed}
                                 />
                             </div>
                         )}
+
+                        {/* Help text */}
+                        <p className="mt-4 text-xs leading-5 text-slate-400">
+                            Once installed, open CDM OneServe
+                            from the Home Screen.
+                        </p>
 
                         {installed === true && (
                             <div className="mt-8">
@@ -271,22 +290,79 @@ export default function PWAInstall() {
                     </div>
                 </div>
             </div>
+
+            {/* Enlarged screenshot (zoom) */}
+            {zoomed && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={`Install guide for ${zoomed.platform}`}
+                    onClick={() => setZoomed(null)}
+                    className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/85 p-4"
+                >
+                    <button
+                        type="button"
+                        onClick={() => setZoomed(null)}
+                        aria-label="Close"
+                        className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+                    >
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
+                            <path d="M18 6 6 18M6 6l12 12" />
+                        </svg>
+                    </button>
+
+                    <img
+                        src={zoomed.image}
+                        alt={`How to install CDM OneServe on ${zoomed.platform}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="max-h-[85vh] max-w-full rounded-xl bg-white object-contain"
+                    />
+
+                    <p className="mt-3 text-sm font-medium text-white">
+                        {zoomed.platform}
+                    </p>
+                </div>
+            )}
         </div>
     );
 }
 
-function InstallStep({ platform, hint, icon }) {
+function InstallStep({ image, platform, hint, orientation = "landscape", onZoom }) {
+    const isPortrait = orientation === "portrait";
+
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-            <div className="flex items-start gap-3">
-                <div className="flex shrink-0 h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-[#106A2E]">
-                    {icon}
-                </div>
-                <div>
-                    <p className="text-sm font-semibold text-slate-800">{platform}</p>
-                    <p className="mt-1 text-xs leading-5 text-slate-500">{hint}</p>
-                </div>
-            </div>
+        <div
+            className={`rounded-2xl border border-slate-200 bg-slate-50 p-3 ${isPortrait ? "" : "sm:col-span-2"}`}
+        >
+            <button
+                type="button"
+                onClick={() => onZoom?.({ image, platform })}
+                aria-label={`Enlarge the ${platform} install guide`}
+                className="relative block w-full overflow-hidden rounded-xl bg-white"
+            >
+                <img
+                    src={image}
+                    alt={`How to install CDM OneServe on ${platform}`}
+                    loading="lazy"
+                    className={`block h-auto object-contain ${isPortrait ? "mx-auto max-h-[28rem] w-auto max-w-full" : "max-h-[22rem] w-full"}`}
+                />
+
+                <span className="pointer-events-none absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-medium text-white">
+                    Tap to enlarge
+                </span>
+            </button>
+
+            <p className="mt-2.5 text-sm font-semibold text-slate-800">{platform}</p>
+            <p className="mt-0.5 text-xs leading-4 text-slate-500">{hint}</p>
         </div>
     );
 }
