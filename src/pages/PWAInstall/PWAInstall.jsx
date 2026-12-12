@@ -145,7 +145,7 @@ export default function PWAInstall() {
                             </div>
                         )}
 
-                        {/* Install button — Android / Chrome / Edge */}
+                        {/* Install button — Android / Chrome / Edge (placed at the top) */}
                         {!canPrompt && installed !== true ? (
                             // iOS Safari: no programmatic prompt, show instructions instead.
                             <div className="space-y-4">
@@ -166,7 +166,7 @@ export default function PWAInstall() {
                                 </p>
                             </div>
                         ) : (
-                            // Chrome / Edge: offer the one-tap install.
+                            // Chrome / Edge: offer the one-tap install button first.
                             <>
                                 <button
                                     onClick={handleInstall}
@@ -211,7 +211,7 @@ export default function PWAInstall() {
                             </>
                         )}
 
-                        {/* How to Install section */}
+                        {/* Try these steps section (below the Install button) */}
                         <button
                             type="button"
                             onClick={() => setShowSteps((v) => !v)}
@@ -222,7 +222,7 @@ export default function PWAInstall() {
                                     : "bg-[#106A2E] text-white shadow-lg shadow-emerald-900/20 hover:bg-[#0d5927]"
                             }`}
                         >
-                            {showSteps ? "Hide steps" : "How to Install"}
+                            {showSteps ? "Hide steps" : "Not installed yet? Try these steps"}
                             <svg
                                 width="16"
                                 height="16"
