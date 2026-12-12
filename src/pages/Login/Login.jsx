@@ -607,9 +607,11 @@ export default function Login({ adminOnly = false, webMode = false }) {
                             <p className="mt-6 text-center text-xs text-slate-600">
                                 Colegio de Montalban &middot; CDM OneServe
                             </p>
-                            <Link to={adminOnly ? "/" : "/admin/login"} className="mt-2 text-xs font-medium text-[#106A2E] hover:underline">
-                                {adminOnly ? "Student / Faculty sign in" : "Admin sign in"}
-                            </Link>
+                            {adminOnly && (
+                                <Link to="/" className="mt-2 text-xs font-medium text-[#106A2E] hover:underline">
+                                    Student / Faculty sign in
+                                </Link>
+                            )}
                         </section>
                     </div>
                 </div>

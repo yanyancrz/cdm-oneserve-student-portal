@@ -7,7 +7,7 @@
 
   "rewrites": [
     {
-      "source": "/((?!assets/|sw\\.js$|registerSW\\.js$|manifest\\.webmanifest$).*)",
+      "source": "/((?!assets/|.*\\.(?:js|mjs|css|map|svg|png|jpe?g|gif|webp|ico|woff2?|ttf|otf|json|webmanifest)$|sw\\.js$|registerSW\\.js$).*)",
       "destination": "/index.html"
     }
   ],
