@@ -19,7 +19,6 @@ export default function PWAInstall() {
     const [installed, setInstalled] = useState(false);
     const [showSteps, setShowSteps] = useState(false);
     const [installing, setInstalling] = useState(false);
-    const [promptResult, setPromptResult] = useState(null); // 'accepted' | 'dismissed' | null
     const [zoomed, setZoomed] = useState(null);
     const [showInstallModal, setShowInstallModal] = useState(false);
 
@@ -57,15 +56,13 @@ export default function PWAInstall() {
     const handleInstall = async () => {
         setInstalling(true);
 
-        const outcome = await installPWA();
+        // Trigger the PWA install prompt (Chrome/Edge)
+        await installPWA();
 
-        setInstalling(false);
+        // Keep the loading spin for 10 seconds, then show the success modal.
+        await new Promise((resolve) => setTimeout(resolve, 10000));
 
-        if (outcome === "accepted") {
-            setShowInstallModal(true);
-        } else {
-            setPromptResult(outcome || null);
-        }
+        setShowInstallModal(true);
     };
 
     const closeInstallModal = () => {
@@ -200,13 +197,6 @@ export default function PWAInstall() {
                                         </>
                                     )}
                                 </button>
-
-                                {promptResult === "dismissed" && (
-                                    <p className="mt-4 text-xs text-slate-500">
-                                        Install was dismissed. You can try again, or use
-                                        the browser version instead.
-                                    </p>
-                                )}
                             </>
                         ) : null}
 
