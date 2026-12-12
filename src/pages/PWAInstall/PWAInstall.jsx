@@ -6,7 +6,6 @@ import safariInstall from "../../assets/images/install/safari.jpg";
 
 import {
     captureInstallPrompt,
-    hasInstallPrompt,
     installPWA,
     isPWAInstalled,
 } from "../../utils/pwa";
@@ -15,7 +14,7 @@ import { ArrowRight, CheckCircle2, Download, Share2, Apple } from "lucide-react"
 export default function PWAInstall() {
     const navigate = useNavigate();
 
-    const PROMO_HOME = "https://portal.cdmconnect.online/";
+    const PROMO_HOME = "https://www.cdmconnect.online/";
 
     const [installed, setInstalled] = useState(false);
     const [showSteps, setShowSteps] = useState(false);
@@ -23,7 +22,7 @@ export default function PWAInstall() {
     const [promptResult, setPromptResult] = useState(null); // 'accepted' | 'dismissed' | null
     const [zoomed, setZoomed] = useState(null);
 
-    const canPrompt = hasInstallPrompt();
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
     useEffect(() => {
         const unsubscribe = captureInstallPrompt();
@@ -140,8 +139,8 @@ export default function PWAInstall() {
                             </div>
                         )}
 
-                        {/* Install button — Android / Chrome / Edge (placed at the top, shows immediately) */}
-                        {!canPrompt && installed !== true ? (
+                        {/* Install button — Android / Chrome / Edge (shows immediately) */}
+                        {isIOS && installed !== true ? (
                             // iOS Safari: no programmatic prompt, show instructions instead.
                             <div className="space-y-4">
                                 <p className="text-sm font-medium text-slate-800">
@@ -160,7 +159,7 @@ export default function PWAInstall() {
                                     Once added, open CDM OneServe from your Home Screen.
                                 </p>
                             </div>
-                        ) : (
+                        ) : !installed ? (
                             <>
                                 <button
                                     onClick={handleInstall}
@@ -203,7 +202,7 @@ export default function PWAInstall() {
                                     </p>
                                 )}
                             </>
-                        )}
+                        ) : null}
 
                         {/* How to Install button — opens the image gallery below */}
                         <button
