@@ -21,6 +21,7 @@ export default function PWAInstall() {
     const [installing, setInstalling] = useState(false);
     const [promptResult, setPromptResult] = useState(null); // 'accepted' | 'dismissed' | null
     const [zoomed, setZoomed] = useState(null);
+    const [showInstallModal, setShowInstallModal] = useState(false);
 
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
@@ -37,9 +38,11 @@ export default function PWAInstall() {
         mediaQuery.addEventListener("change", check);
         window.addEventListener("appinstalled", check);
 
-        // Escape closes the enlarged screenshot.
         const onKeyDown = (e) => {
-            if (e.key === "Escape") setZoomed(null);
+            if (e.key === "Escape") {
+                setZoomed(null);
+                setShowInstallModal(false);
+            }
         };
         window.addEventListener("keydown", onKeyDown);
 
@@ -59,11 +62,15 @@ export default function PWAInstall() {
         setInstalling(false);
 
         if (outcome === "accepted") {
-            alert("Check your Device Home — CDM OneServe is now installed.");
-            window.location.href = PROMO_HOME;
+            setShowInstallModal(true);
         } else {
             setPromptResult(outcome || null);
         }
+    };
+
+    const closeInstallModal = () => {
+        setShowInstallModal(false);
+        window.location.href = PROMO_HOME;
     };
 
     return (
@@ -270,6 +277,42 @@ export default function PWAInstall() {
                     </div>
                 </div>
             </div>
+
+            {/* Custom Install Success Modal */}
+            {showInstallModal && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Installation complete"
+                    onClick={() => closeInstallModal()}
+                    className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/60 p-4"
+                >
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl p-8 text-center"
+                    >
+                        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-emerald-100 mb-6 mx-auto">
+                            <CheckCircle2 size={34} className="text-emerald-600" />
+                        </div>
+
+                        <h2 className="text-2xl font-bold text-slate-900 mb-3">
+                            CDM OneServe Installed!
+                        </h2>
+                        <p className="text-slate-600 text-sm leading-relaxed mb-8">
+                            Check your Device Home — the CDM OneServe app is now on your
+                            home screen.
+                        </p>
+
+                        <button
+                            onClick={closeInstallModal}
+                            className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-lg font-semibold bg-[#106A2E] text-white shadow-lg shadow-emerald-900/20 hover:bg-[#0d5927] transition active:scale-[0.98]"
+                        >
+                            Go to Homepage
+                            <ArrowRight size={20} />
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {/* Enlarged screenshot (zoom) */}
             {zoomed && (
