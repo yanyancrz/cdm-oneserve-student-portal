@@ -3,11 +3,10 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 // ==========================================
 // PWA GUARD
 // ==========================================
-import PWAInstallGuard from "./components/PWAInstallGuard/PWAInstallGuard";
 import DeviceRestriction from "./components/DeviceRestriction/DeviceRestriction";
 
 // ==========================================
-// AUTH / PUBLIC PAGES
+// AUTH / PUBLIC PAGES (no PWA required)
 // ==========================================
 import Login from "./pages/Login/Login";
 import Register from "./pages/Register/Register";
@@ -122,53 +121,18 @@ function App() {
             <PushNotificationBanner />
 
             <Routes>
-                {/* ================= AUTH / PUBLIC (PWA required) ================= */}
-                <Route
-                    path="/"
-                    element={
-                        <PWAInstallGuard>
-                            <Login />
-                        </PWAInstallGuard>
-                    }
-                />
+                {/* ================= AUTH / PUBLIC (no PWA required) ================= */}
+                <Route path="/" element={<Login webMode />} />
                 {/* ================= PWA INSTALLATION GUARD ================= */}
                 <Route path="/pwa-install" element={<PWAInstall />} />
 
                 {/* ================= AUTH / PUBLIC (web login — no PWA required) ================= */}
                 <Route path="/login" element={<Login webMode />} />
                 <Route path="/admin/login" element={<Login adminOnly />} />
-                <Route
-                    path="/register"
-                    element={
-                        <PWAInstallGuard>
-                            <Register />
-                        </PWAInstallGuard>
-                    }
-                />
-                <Route
-                    path="/otp"
-                    element={
-                        <PWAInstallGuard>
-                            <OTPVerification />
-                        </PWAInstallGuard>
-                    }
-                />
-                <Route
-                    path="/forgot-password"
-                    element={
-                        <PWAInstallGuard>
-                            <ForgotPassword />
-                        </PWAInstallGuard>
-                    }
-                />
-                <Route
-                    path="/reset-password"
-                    element={
-                        <PWAInstallGuard>
-                            <ResetPassword />
-                        </PWAInstallGuard>
-                    }
-                />
+                <Route path="/register" element={<Register />} />
+                <Route path="/otp" element={<OTPVerification />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
 
                 {/* ================= LIBRARY QR SCANNER (no PWA restriction) ================= */}
                 <Route path="/library/scanner" element={<Scanner />} />

@@ -1,6 +1,5 @@
 import { Navigate, Route } from "react-router-dom";
 
-import PWAInstallGuard from "../../../components/PWAInstallGuard/PWAInstallGuard";
 import DeviceRestriction from "../../../components/DeviceRestriction/DeviceRestriction";
 
 import GuidanceGate from "../components/GuidanceGate";
@@ -33,16 +32,14 @@ export const guidanceStudentRoutes = (
     </Route>
 );
 
-// Counselor pages. Top-level group: PWA guard -> mobile -> server role check.
+// Counselor pages. Top-level group: mobile -> server role check.
 // Counselors are redirected here straight from the login page.
 export const guidanceCounselorRoutes = (
     <Route
         element={
-            <PWAInstallGuard>
-                <DeviceRestriction type="mobile">
-                    <GuidanceGate audience="counselor" />
-                </DeviceRestriction>
-            </PWAInstallGuard>
+            <DeviceRestriction type="mobile">
+                <GuidanceGate audience="counselor" />
+            </DeviceRestriction>
         }
     >
         <Route path="/guidance/counselor" element={<CounselorLayout />}>
