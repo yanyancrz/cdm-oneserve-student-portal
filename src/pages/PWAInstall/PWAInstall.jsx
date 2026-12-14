@@ -9,7 +9,7 @@ import {
     installPWA,
     isPWAInstalled,
 } from "../../utils/pwa";
-import { ArrowRight, CheckCircle2, Download, Share2, Apple } from "lucide-react";
+import { ArrowRight, CheckCircle2, Download, Apple } from "lucide-react";
 
 export default function PWAInstall() {
     const navigate = useNavigate();
@@ -71,10 +71,10 @@ export default function PWAInstall() {
     };
 
     return (
-        <div className="min-h-dvh bg-[#F7F5EF] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(420px,0.9fr)] lg:items-center lg:gap-12 lg:px-12 lg:py-12 xl:px-20">
+        <div className="min-h-dvh bg-[radial-gradient(ellipse_at_top_left,_#e5f2e7_0%,_#f7f5ef_48%,_#f7f5ef_100%)] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-12 lg:px-12 lg:py-12 xl:px-20">
             {/* Header */}
             <div className="px-4 py-6 sm:px-6 sm:py-10 lg:px-0 lg:py-0">
-                <div className="max-w-2xl mx-auto lg:max-w-xl">
+                <div className="mx-auto max-w-2xl lg:max-w-xl">
                     <a
                         href={PROMO_HOME}
                         target="_blank"
@@ -98,7 +98,7 @@ export default function PWAInstall() {
                     </a>
 
                     <div className="flex flex-col items-center justify-center gap-5 text-center lg:items-start lg:text-left">
-                        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-[#106A2E] to-[#0E3B22] shadow-lg shadow-emerald-900/20">
+                        <div className="flex h-20 w-20 items-center justify-center rounded-[1.6rem] bg-gradient-to-br from-[#16813d] via-[#106A2E] to-[#0E3B22] shadow-xl shadow-emerald-900/20 ring-1 ring-white/70">
                             <svg
                                 width="34"
                                 height="34"
@@ -114,7 +114,10 @@ export default function PWAInstall() {
                             </svg>
                         </div>
 
-                        <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                        <span className="rounded-full border border-emerald-200 bg-white/80 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#106A2E] shadow-sm">
+                            Quick setup
+                        </span>
+                        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl lg:leading-[1.1]">
                             Install CDM OneServe
                         </h1>
                         <p className="mx-auto max-w-md text-lg leading-relaxed text-slate-600 lg:mx-0">
@@ -129,10 +132,20 @@ export default function PWAInstall() {
             <div className="px-4 pb-16 sm:px-6 sm:pb-24 lg:px-0 lg:py-0">
                 <div className="mx-auto max-w-xl lg:max-w-none">
                     <div
-                        className={`relative z-10 rounded-3xl border border-slate-200 bg-white p-8 sm:p-12 text-center shadow-xl shadow-emerald-50/50 transition-[max-width] duration-300 ${
+                        className={`relative z-10 rounded-3xl border border-white bg-white/95 p-6 text-center shadow-[0_24px_70px_-30px_rgba(16,106,46,0.28)] ring-1 ring-slate-200/80 backdrop-blur transition-[max-width] duration-300 sm:p-10 ${
                             showSteps ? "max-w-2xl" : "max-w-md"
                         }`}
                     >
+
+                        <div className="mb-7 flex items-center justify-between border-b border-slate-100 pb-5 text-left">
+                            <div>
+                                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#106A2E]">Get started</p>
+                                <p className="mt-1 text-sm text-slate-500">Install on your device</p>
+                            </div>
+                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-[#106A2E] ring-1 ring-emerald-100">
+                                <Download size={18} />
+                            </div>
+                        </div>
 
                         {/* Already installed badge */}
                         {installed === true && (
