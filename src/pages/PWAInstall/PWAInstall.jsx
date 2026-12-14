@@ -71,15 +71,15 @@ export default function PWAInstall() {
     };
 
     return (
-        <div className="min-h-dvh bg-[#F7F5EF]">
+        <div className="min-h-dvh bg-[#F7F5EF] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(420px,0.9fr)] lg:items-center lg:gap-12 lg:px-12 lg:py-12 xl:px-20">
             {/* Header */}
-            <div className="px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-16">
-                <div className="max-w-2xl mx-auto">
+            <div className="px-4 py-6 sm:px-6 sm:py-10 lg:px-0 lg:py-0">
+                <div className="max-w-2xl mx-auto lg:max-w-xl">
                     <a
                         href={PROMO_HOME}
                         target="_blank"
                         rel="noopener"
-                        className="inline-flex items-center gap-2 text-sm font-medium text-[#106A2E] hover:text-[#0d5927] transition mb-8 sm:mb-12"
+                        className="mb-8 inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#106A2E] shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#106A2E] focus-visible:ring-offset-2 sm:mb-12"
                     >
                         <svg
                             width="16"
@@ -97,7 +97,7 @@ export default function PWAInstall() {
                         Back to homepage
                     </a>
 
-                    <div className="flex flex-col items-center justify-center text-center gap-5">
+                    <div className="flex flex-col items-center justify-center gap-5 text-center lg:items-start lg:text-left">
                         <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-[#106A2E] to-[#0E3B22] shadow-lg shadow-emerald-900/20">
                             <svg
                                 width="34"
@@ -117,7 +117,7 @@ export default function PWAInstall() {
                         <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
                             Install CDM OneServe
                         </h1>
-                        <p className="text-lg text-slate-600 max-w-md mx-auto leading-relaxed">
+                        <p className="mx-auto max-w-md text-lg leading-relaxed text-slate-600 lg:mx-0">
                             Add CDM OneServe to your home screen so it opens like a
                             real app — no app store needed.
                         </p>
@@ -126,8 +126,8 @@ export default function PWAInstall() {
             </div>
 
             {/* Install card */}
-            <div className="px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8 lg:pb-32">
-                <div className="max-w-xl mx-auto">
+            <div className="px-4 pb-16 sm:px-6 sm:pb-24 lg:px-0 lg:py-0">
+                <div className="mx-auto max-w-xl lg:max-w-none">
                     <div
                         className={`relative z-10 rounded-3xl border border-slate-200 bg-white p-8 sm:p-12 text-center shadow-xl shadow-emerald-50/50 transition-[max-width] duration-300 ${
                             showSteps ? "max-w-2xl" : "max-w-md"
